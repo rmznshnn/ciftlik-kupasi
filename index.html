@@ -1839,7 +1839,7 @@ function audioInit() {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const ctx = AU.ctx = new C();
     AU.master = ctx.createGain(); AU.master.gain.value = 0.9; AU.master.connect(ctx.destination);
-    AU.sfxG = ctx.createGain(); AU.sfxG.gain.value = AU.sfx ? 1 : 0; AU.sfxG.connect(AU.master);
+    AU.sfxG = ctx.createGain(); AU.sfxG.gain.value = AU.sfx ? 0.45 : 0; AU.sfxG.connect(AU.master);
     AU.musG = ctx.createGain(); AU.musG.gain.value = AU.mus ? 0.3 : 0; AU.musG.connect(AU.master);
     const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.noise = nb;
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -1909,7 +1909,7 @@ const sfx = {
   lastLap() { const t = AU.ctx ? AU.ctx.currentTime : 0; [523, 659, 784, 1046].forEach((f, k) => tone(f, f, 0.14, "square", 0.04, t + k * 0.1, 2400)); },
   finish(r) { const t = AU.ctx ? AU.ctx.currentTime : 0; const notes = r <= 3 ? [523, 659, 784, 1046, 784, 1046] : [392, 349, 330, 262]; notes.forEach((f, k) => tone(f, f, 0.22, "triangle", 0.07, t + k * 0.14)); }
 };
-function setSfx(on) { AU.sfx = on; store.set("ciftlik-ses", on ? "1" : "0"); if (AU.sfxG) AU.sfxG.gain.value = on ? 1 : 0; syncSound(); }
+function setSfx(on) { AU.sfx = on; store.set("ciftlik-ses", on ? "1" : "0"); if (AU.sfxG) AU.sfxG.gain.value = on ? 0.45 : 0; syncSound(); }
 function setMus(on) { AU.mus = on; store.set("ciftlik-muzik", on ? "1" : "0"); if (AU.musG) AU.musG.gain.value = on ? 0.3 : 0; syncSound(); }
 function syncSound() { $("sfxBtn").setAttribute("aria-pressed", String(AU.sfx)); $("sfxBtn").style.opacity = AU.sfx ? 1 : 0.5; $("musBtn").setAttribute("aria-pressed", String(AU.mus)); $("musBtn").style.opacity = AU.mus ? 1 : 0.5; }
 $("sfxBtn").onclick = () => { audioInit(); setSfx(!AU.sfx); };
@@ -1925,11 +1925,11 @@ function audioUpdate(dt) {
     const f = live ? 48 + sp * 2.4 + frac * 30 + (boost ? 35 : 0) : 40;
     AU.eng.o1.frequency.setTargetAtTime(f, t, 0.05); AU.eng.o2.frequency.setTargetAtTime(f * 1.01, t, 0.05);
     AU.eng.f.frequency.setTargetAtTime(live ? 500 + sp * 30 + (boost ? 900 : 0) : 300, t, 0.08);
-    AU.eng.g.gain.setTargetAtTime(live && st.mode !== "results" ? 0.035 + Math.min(0.03, sp * 0.001) + (boost ? 0.015 : 0) : 0, t, 0.1);
+    AU.eng.g.gain.setTargetAtTime(live && st.mode !== "results" ? (0.035 + Math.min(0.03, sp * 0.001) + (boost ? 0.015 : 0)) * 0.5 : 0, t, 0.1);
   }
   if (AU.drift) {
     const on = live && p.air <= 0.05 && (p.drift || (Math.abs(p.speed) > 10 && roadDist(p) > W / 2 + 1.2));
-    AU.drift.g.gain.setTargetAtTime(on ? (p.drift ? 0.05 + p.driftLvl * 0.012 : 0.025) : 0, t, 0.06);
+    AU.drift.g.gain.setTargetAtTime(on ? (p.drift ? 0.05 + p.driftLvl * 0.012 : 0.025) * 0.7 : 0, t, 0.06);
     AU.drift.bf.frequency.setTargetAtTime(p && p.drift ? 1300 + p.driftLvl * 350 : 500, t, 0.1);
   }
   if (!AU.mus) { AU.next = t + 0.1; return; }
