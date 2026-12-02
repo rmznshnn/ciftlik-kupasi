@@ -831,7 +831,9 @@ function buildWorld(ti) {
       let w = 1 - sstep(FENCE + 3, FENCE + 30, bd);
       let h = Hbase(x, z) * fade;
       if (stream) { const ds = streamDist(x, z); w *= 1 - Math.exp(-ds * ds / (2 * 9 * 9)); h -= 3.8 * Math.exp(-ds * ds / (2 * 6.5 * 6.5)); }
-      hs[j * (nx + 1) + i] = lerp(h, bh, w);
+      let v = lerp(h, bh, w), mh = 1e9; for (const n of drvHash(x, z, qb)) { const d = drivable[n]; if ((d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z) < 900 && d[2] < mh) mh = d[2]; }
+      if (mh < 1e9) v = Math.min(v, mh - 0.3);
+      hs[j * (nx + 1) + i] = v;
     }
     grid = { x0, z0, cell, nx, nz, hs };
   }
@@ -872,6 +874,8 @@ function buildWorld(ti) {
   ribbon(W / 2, W / 2 + 2.5, 0.05, 0.05, 4, lam({ map: vergeTex, side: DS, transparent: true })).userData.flat = true;
   ribbon(-W / 2, -W / 2 - 2.5, 0.05, 0.05, 4, lam({ map: vergeTex, side: DS, transparent: true })).userData.flat = true;
   if (!grid) ribbon(-FENCE - 1, FENCE + 1, 0.02, 0.02, 1, lam({ color: winter ? 0xeef3f8 : desert ? 0xe2b176 : autumn ? 0xa9a54a : 0x6fa844, side: DS })).userData.flat = true;
+  const grassMat = grid ? (() => { const t = TEX.meadow.clone(); t.needsUpdate = true; t.repeat.set(1.3, 1); return lam({ map: t, side: DS }); })() : null;
+  if (grid) { let a0 = -1; for (let i = 0; i <= N; i++) { const ok = i < N && !(bridgeR && ((i - bridgeR.a + N + 3) % N) <= (bridgeR.b - bridgeR.a) + 6); if (ok && a0 < 0) a0 = i; if (!ok && a0 >= 0) { ribbon(-FENCE - 4, FENCE + 4, 0.02, 0.02, 25, grassMat, a0, i).userData.flat = true; for (const sg of [-1, 1]) ribbon(sg * (FENCE + 4), sg * (FENCE + 4), -3.5, 0.02, 25, grassMat, a0, i).userData.flat = true; a0 = -1; } } }
   {
     const curbTex = canvasTex(16, 32, (g, w, hh) => { g.fillStyle = "#d84315"; g.fillRect(0, 0, w, hh / 2); g.fillStyle = "#fff8e1"; g.fillRect(0, hh / 2, w, hh / 2); });
     const curbMat = lam({ map: curbTex, side: DS });
@@ -900,7 +904,8 @@ function buildWorld(ti) {
     const fa = fork.a, fb = fork.a + fork.len;
     ribbon(i => fs0 * (forkO[i] - W / 2), i => fs0 * (forkO[i] + W / 2), 0.065, 0.065, 18, lam({ map: TEX.dirt, color: 0xd9c2a0, side: DS }), fa, fb).userData.flat = true;
     ribbon(i => fs0 * (forkO[i] + W / 2), i => fs0 * (forkO[i] + W / 2 + 2.5), 0.055, 0.055, 4, lam({ map: vergeTex, side: DS, transparent: true }), fa, fb).userData.flat = true;
-    if (!grid) ribbon(i => fs0 * (forkO[i] - FENCE), i => fs0 * (forkO[i] + FENCE + 1), 0.025, 0.025, 1, lam({ color: winter ? 0xeef3f8 : desert ? 0xe2b176 : autumn ? 0xa9a54a : 0x6fa844, side: DS }), fa, fb).userData.flat = true;
+    if (grid) ribbon(i => fs0 * (forkO[i] + FENCE + 4), i => fs0 * (forkO[i] + FENCE + 4), -3.5, 0.025, 25, grassMat, fa, fb).userData.flat = true;
+    ribbon(i => fs0 * (forkO[i] - FENCE), i => fs0 * (forkO[i] + FENCE + 4), 0.025, 0.025, grid ? 25 : 1, grid ? grassMat : lam({ color: winter ? 0xeef3f8 : desert ? 0xe2b176 : autumn ? 0xa9a54a : 0x6fa844, side: DS }), fa, fb).userData.flat = true;
     for (const [a0, b0] of runs(island)) {
       for (let i = a0 + 2; i < b0 - 1; i += 7) { const ii = wrap(i), o = fs0 * forkO[ii] / 2; const x = pts[ii].x + sides[ii].x * o, z = pts[ii].z + sides[ii].z * o, y = HR[ii]; const tr = new THREE.Mesh(new THREE.IcosahedronGeometry(2, 1), toon(0x5aa83b)); tr.position.set(x, y + 3.3, z); root.add(tr); const tk = new THREE.Mesh(G1.cyl, M.trunk); tk.scale.set(0.3, 2.4, 0.3); tk.position.set(x, y + 1.2, z); root.add(tk); }
       for (const i of [a0, b0 - 1]) { const ii = wrap(i), o = fs0 * forkO[ii] / 2; const bale = new THREE.Mesh(G1.cyl, [M.hay, M.hayEnd, M.hayEnd]); bale.scale.set(0.9, 1.5, 0.9); bale.rotation.z = Math.PI / 2; bale.rotation.y = Math.atan2(tans[ii].x, tans[ii].z) + Math.PI / 2; bale.position.set(pts[ii].x + sides[ii].x * o, HR[ii] + 0.9, pts[ii].z + sides[ii].z * o); root.add(bale); }
@@ -1157,12 +1162,12 @@ function buildWorld(ti) {
   if (!grid) { const hillMat = lam({ color: desert ? 0xd8955c : winter ? 0xe8eef3 : autumn ? 0xc4a25a : 0x86a85a }); for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2 + rand(0, 0.2), r = rand(700, 1000), hh = rand(50, 140); const hill = new THREE.Mesh(new THREE.SphereGeometry(rand(150, 260), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hillMat); hill.scale.y = hh / 200; hill.position.set(cx + Math.cos(a) * r, -2, cz + Math.sin(a) * r); hill.userData.noCast = true; root.add(hill); } }
 
   const boxes = [], crateMat = toon(0xffffff, { map: TEX.crate });
-  const rowCounts = [[3, 2, 1], [2, 1, 3], [1, 3, 2], [3, 1, 2]][ti % 4], rowOffs = { 3: [-4, 0, 4], 2: [-2.6, 2.6], 1: [[-3, 0, 3][ti % 3]] };
+  const rowCounts = [[5, 4, 3], [4, 3, 5], [3, 5, 4], [5, 3, 4]][ti % 4], rowOffs = { 5: [-5, -2.5, 0, 2.5, 5], 4: [-3.9, -1.3, 1.3, 3.9], 3: [-4, 0, 4] };
   for (const [ri, fr] of [0.2, 0.5, 0.78].entries()) { const i = wrap(Math.round(fr * N)); for (const off of rowOffs[rowCounts[ri]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), crateMat); place(m, i, off, 1.25); boxes.push({ m, i, off, x: m.position.x, z: m.position.z, y: HR[i], t: 0 }); } }
   const pads = [], ramps = [], mud = [];
   if (fork) {
     const mi = wrap(fork.a + Math.floor(fork.len / 2));
-    for (const d of [-2, 2]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), crateMat); place(m, mi, fs0 * forkO[mi] + d, 1.25); boxes.push({ m, i: mi, off: fs0 * forkO[mi] + d, x: m.position.x, z: m.position.z, y: HR[mi], t: 0 }); }
+    for (const d of [-3, 0, 3]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), crateMat); place(m, mi, fs0 * forkO[mi] + d, 1.25); boxes.push({ m, i: mi, off: fs0 * forkO[mi] + d, x: m.position.x, z: m.position.z, y: HR[mi], t: 0 }); }
     if (fork.longer) for (const fr of [0.35, 0.65]) { const i = wrap(fork.a + Math.floor(fork.len * fr)), o = fs0 * forkO[i]; const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), basic({ map: TEX.pad, transparent: true })); m.rotation.order = "YXZ"; place(m, i, o, 0.1); m.rotation.x = -Math.PI / 2; m.userData.flat = true; pads.push({ x: m.position.x, z: m.position.z, i, off: o }); }
   }
   for (const fr of [0.36, 0.88]) { let found = -1; for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 50)) { found = i; break; } } if (found < 0) continue;
