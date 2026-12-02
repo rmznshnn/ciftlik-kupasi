@@ -1524,7 +1524,7 @@ function updateAI(dt, canDrive) {
       if (a.finished === null) target *= 1 - clamp((progA(a) - pp) * AI.band, -AI.boost, AI.ahead);
       target *= topMul(a);
       if (a.blindT > 0) target *= 0.85;
-      if (racing && st.mode !== "count") { a.nitro = Math.min(1, a.nitro + dt * 0.022); if (a.nitro >= 0.34 && a.nosT <= 0 && a.boostT <= 0 && world.kArr[w2(i + 15)] < 1 / 90 && Math.random() < dt * 1.6) { a.nitro -= 0.34; a.nosT = 1.6; if (player && Math.hypot(a.x - player.x, a.z - player.z) < 45) sfx.nitroFar(); } }
+      if (racing && st.mode !== "count") { a.nitro = Math.min(1, a.nitro + dt * 0.0165); if (a.nitro >= 0.34 && a.nosT <= 0 && a.boostT <= 0 && world.kArr[w2(i + 15)] < 1 / 90 && Math.random() < dt * 1.6) { a.nitro -= 0.34; a.nosT = 1.6; if (player && Math.hypot(a.x - player.x, a.z - player.z) < 45) sfx.nitroFar(); } }
     }
     let desired = world.racingLine[i] + a.bias;
     const fk = world.fork, Oi = forkAt(a.s);
