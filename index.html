@@ -31,6 +31,7 @@ body{background:#2a1c0e;color:var(--ink);font-family:var(--body);overflow:hidden
 .game{position:fixed;inset:0}
 #view{position:absolute;inset:0}
 #view canvas{display:block;width:100%;height:100%}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 58%,rgba(20,10,0,.38) 100%)}
 #touch{position:absolute;inset:0;display:none;touch-action:none}
 body.tilt #touch{display:block}
 .zone{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.08em;padding:6px 14px;border-radius:10px;background:var(--glass);border:1px solid var(--edge);pointer-events:none;opacity:.7}
@@ -122,6 +123,7 @@ body{margin:0}
 
 <div class="game">
   <div id="view"></div>
+  <div class="vignette"></div>
   <div id="touch"><span class="zone" id="zoneL">FREN</span><span class="zone" id="zoneR">GAZ</span></div>
 
   <div class="hud tl" id="hudL" hidden>
@@ -169,7 +171,6 @@ body{margin:0}
       <div class="stats" id="charStats"></div>
     </div>
     <div class="opts">
-      <div class="opt"><div class="lbl">Rakipler</div><div class="seg" id="diffSeg"><button data-d="kolay">Kolay</button><button data-d="orta">Orta</button><button data-d="zor">Zor</button></div></div>
       <div class="opt touchonly"><div class="lbl">Direksiyon</div><div class="seg" id="ctrlSeg"><button data-c="egme">Telefonu çevir</button><button data-c="tus">Tuşlar</button></div></div>
       <div class="opt touchonly" id="sensBox"><div class="lbl">Hassasiyet</div><div class="seg" id="sensSeg"><button data-s="az">Az</button><button data-s="orta">Orta</button><button data-s="cok">Çok</button></div></div>
     </div>
@@ -235,9 +236,7 @@ const LAPS = 3, W = 14, FENCE = 12.5, N = 900, KMH = 3.6;
 const KHW = 0.8, KHL = 1.25;
 const BASE_TOP = 34, BASE_ACC = 21, BASE_TURN = 2.7;
 const DIFF = {
-  kolay: { A: 22, top: 30.5, acc: 17, boost: 0.03, ahead: 0.05, dodge: 0.35, itemRate: 0.5 },
-  orta:  { A: 27, top: 33, acc: 20, boost: 0.05, ahead: 0.03, dodge: 0.6, itemRate: 0.8 },
-  zor:   { A: 31, top: 35, acc: 23, boost: 0.07, ahead: 0.015, dodge: 0.85, itemRate: 1 }
+  tek: { A: 29, top: 34.2, acc: 21.5, boost: 0.13, ahead: 0.02, dodge: 0.72, itemRate: 0.9, band: 1.6 }
 };
 const CHARS = [
   { id: "tavuk", name: "Pıtırcık", kind: "Tavuk", color: 0xff7043, accent: 0xfff3e0, top: 0.97, acc: 1.12, turn: 1.06 },
@@ -268,6 +267,7 @@ function buildTrack(raw, S, Nn, minR) {
 const view = $("view");
 const renderer = new THREE.WebGLRenderer({ antialias: !IS_TOUCH, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 view.appendChild(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(64, 1, 0.3, 2200);
 function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -311,7 +311,8 @@ const TEX = {
 for (const k of ["shadow", "puff", "mud", "sunflower", "crate", "hayEnd", "barn"]) TEX[k].wrapS = TEX[k].wrapT = THREE.ClampToEdgeWrapping;
 
 const M = {
-  white: lam({ color: 0xffffff }), black: lam({ color: 0x1a1a1a }), dark: lam({ color: 0x222831 }), tyre: lam({ color: 0x1b1b1b }), rim: lam({ color: 0xcfd8dc }),
+  white: lam({ color: 0xffffff }), black: new THREE.MeshPhongMaterial({ color: 0x111111, shininess: 120, specular: 0x888888 }), dark: lam({ color: 0x222831 }), tyre: new THREE.MeshPhongMaterial({ color: 0x2a2a2a, shininess: 8, map: canvasTex(64, 16, (g, w, h) => { g.fillStyle = "#2a2a2a"; g.fillRect(0, 0, w, h); g.fillStyle = "#151515"; for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 3, h); }) }), rim: lam({ color: 0xcfd8dc }),
+  chrome: new THREE.MeshPhongMaterial({ color: 0xdfe6ec, shininess: 140, specular: 0xffffff }), engine: new THREE.MeshPhongMaterial({ color: 0x37474f, shininess: 40 }),
   pink: lam({ color: 0xf7a8b8 }), beak: lam({ color: 0xffb300 }), red: lam({ color: 0xe53935 }), grey: lam({ color: 0x9e9e9e }), brown: lam({ color: 0x795548 }),
   horn: lam({ color: 0xf5e6c8 }), wood: lam({ map: TEX.wood }), hay: lam({ map: TEX.hay }), hayEnd: lam({ map: TEX.hayEnd }), leaf: lam({ color: 0x4e9a2f }), leaf2: lam({ color: 0x6bbf3f }), trunk: lam({ color: 0x7a5230 })
 };
@@ -375,8 +376,8 @@ function makeAnimal(id) {
 const wheelGeo = new THREE.CylinderGeometry(1, 1, 1, 16); wheelGeo.rotateZ(Math.PI / 2);
 function makeKart(ch, number) {
   const g = new THREE.Group();
-  const paint = lam({ color: ch.color }), acc = lam({ color: ch.accent });
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4), basic({ map: TEX.shadow, transparent: true, depthWrite: false }));
+  const paint = new THREE.MeshPhongMaterial({ color: ch.color, shininess: 90, specular: 0x555555 }), acc = new THREE.MeshPhongMaterial({ color: ch.accent, shininess: 60, specular: 0x333333 });
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.1), basic({ map: TEX.shadow, transparent: true, depthWrite: false, opacity: 0.45 })); sh.userData.noCast = true;
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.05; g.add(sh);
   const body = new THREE.Group(); g.add(body);
   part(G1.box, M.dark, 1.3, 0.12, 2.3, 0, 0.32, 0, body);
@@ -398,13 +399,21 @@ function makeKart(ch, number) {
     const hub = new THREE.Mesh(G1.cyl, acc); hub.rotation.z = Math.PI / 2; hub.scale.set(r * 0.5, w * 1.02, r * 0.5); hub.position.x = 0; pivot.add(hub);
     wheels.push(wm); if (front) fronts.push(pivot);
   }
+  for (const s of [-1, 1]) { const ex = new THREE.Mesh(G1.cyl, M.chrome); ex.scale.set(0.09, 0.5, 0.09); ex.rotation.x = Math.PI / 2 - 0.3; ex.position.set(s * 0.28, 0.66, -1.32); body.add(ex); }
+  part(G1.box, M.engine, 0.7, 0.32, 0.5, 0, 0.72, -1.0, body);
+  for (const s of [-1, 1]) { const dn = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.3), basic({ map: textTex(number, 64, 44, "#ffffff", "#1a1a1a", 32) })); dn.position.set(s * 0.84, 0.52, -0.05); dn.rotation.y = s * Math.PI / 2; body.add(dn); }
   const animal = makeAnimal(ch.id); animal.g.position.set(0, 0.05, -0.45); animal.g.scale.setScalar(0.82); body.add(animal.g);
+  g.traverse(o => { if (o.isMesh && !o.userData.noCast) o.castShadow = true; });
   return { g, body, wheels, fronts, head: animal.head, flag };
 }
 
 const scene = new THREE.Scene();
-const hemi = new THREE.HemisphereLight(0xfff8e6, 0x6b7a3a, 0.9); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0d0, 0.75); sun.position.set(-200, 300, 150); scene.add(sun);
+const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x7a6a3a, 0.72); scene.add(hemi);
+scene.add(new THREE.AmbientLight(0xfff4e0, 0.12));
+const sun = new THREE.DirectionalLight(0xffe7c2, 0.95); sun.position.set(-60, 110, 45); scene.add(sun); scene.add(sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(IS_TOUCH ? 1024 : 2048, IS_TOUCH ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 400 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+function followSun(x, z) { sun.position.set(x - 60, 110, z + 45); sun.target.position.set(x, 0, z); sun.target.updateMatrixWorld(); }
 let world = null;
 const shared = { sky: null, clouds: [] };
 {
@@ -424,7 +433,7 @@ const shared = { sky: null, clouds: [] };
 function buildWorld(ti) {
   if (world) { scene.remove(world.root); world.root.traverse(o => { if (o.geometry && !Object.values(G1).includes(o.geometry) && o.geometry !== wheelGeo) o.geometry.dispose(); }); }
   const T = TRACKS[ti], root = new THREE.Group(); scene.add(root);
-  scene.fog = new THREE.Fog(T.sky, 160, IS_TOUCH ? 650 : 900); scene.background = new THREE.Color(T.sky);
+  scene.fog = new THREE.Fog(T.sky, 180, IS_TOUCH ? 800 : 1100); scene.background = new THREE.Color(T.sky);
   shared.sky.material.uniforms.bot.value.set(T.theme === "lake" ? 0xf9d9b0 : 0xd4ecf7);
   shared.sky.material.uniforms.top.value.set(T.theme === "lake" ? 0x5b8fd0 : 0x4a9ee0);
   const pts = buildTrack(T.raw, 1.25, N, 24).map(([x, z]) => new V3(x, 0, z));
@@ -467,7 +476,7 @@ function buildWorld(ti) {
   }
   const nearest = (x, z, step = 3) => { let best = 1e9, bi = 0; for (let i = 0; i < N; i += step) { const dx = pts[i].x - x, dz = pts[i].z - z, d = dx * dx + dz * dz; if (d < best) { best = d; bi = i; } } return { i: bi, d: Math.sqrt(best) }; };
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), lam({ map: TEX.grass })); ground.rotation.x = -Math.PI / 2; root.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), lam({ map: TEX.grass })); ground.rotation.x = -Math.PI / 2; ground.userData.flat = true; root.add(ground);
   function ribbon(a, b, ya, yb, vScale, mat, from = 0, to = N) {
     const pos = [], uv = [], idx = [];
     for (let i = from, k = 0; i <= to; i++, k++) { const ii = wrap(i), p = pts[ii], s = sides[ii], v = i * SEG / vScale, A = typeof a === "function" ? a(ii) : a, B = typeof b === "function" ? b(ii) : b; pos.push(p.x + s.x * A, ya, p.z + s.z * A, p.x + s.x * B, yb, p.z + s.z * B); uv.push(0, v, 1, v); if (i < to) { const q = k * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
@@ -475,7 +484,13 @@ function buildWorld(ti) {
     const m = new THREE.Mesh(geo, mat); root.add(m); return m;
   }
   const DS = THREE.DoubleSide;
-  ribbon(-W / 2, W / 2, 0.05, 0.05, 18, lam({ map: TEX.dirt, side: DS }));
+  ribbon(-W / 2, W / 2, 0.05, 0.05, 18, lam({ map: TEX.dirt, side: DS })).userData.flat = true;
+  {
+    const curbTex = canvasTex(16, 32, (g, w, hh) => { g.fillStyle = "#d84315"; g.fillRect(0, 0, w, hh / 2); g.fillStyle = "#fff8e1"; g.fillRect(0, hh / 2, w, hh / 2); });
+    const curbMat = lam({ map: curbTex, side: DS });
+    let st0 = -1;
+    for (let i = 0; i <= N; i++) { const hot = i < N && kArr[i] > 1 / 42; if (hot && st0 < 0) st0 = i; if (!hot && st0 >= 0) { if (i - st0 > 6) { const sg = inner[wrap(st0 + Math.floor((i - st0) / 2))] || 1; ribbon(sg * (W / 2 - 0.3), sg * (W / 2 + 1.1), 0.075, 0.075, 3, curbMat, st0, i).userData.flat = true; } st0 = -1; } }
+  }
   ribbon(W / 2, W / 2 + 2.5, 0.04, 0.04, 4, lam({ map: TEX.verge, side: DS, transparent: true }));
   ribbon(-W / 2, -W / 2 - 2.5, 0.04, 0.04, 4, lam({ map: TEX.verge, side: DS, transparent: true }));
   const fs0 = fork ? fork.s : 1;
@@ -586,7 +601,8 @@ function buildWorld(ti) {
   }
   const TREE_N = IS_TOUCH ? 160 : 300;
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.5, 3, 6), M.trunk, TREE_N);
-  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.4, 1), M.leaf, TREE_N), crowns2 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), M.leaf2, TREE_N);
+  const crownMat = lam({ color: 0xffffff }), crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.4, 1), crownMat, TREE_N), crowns2 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), crownMat, TREE_N);
+  const leafCols = [0x4e9a2f, 0x5fae38, 0x3f8a2a, 0x6bbf3f, 0x7cab32, 0x8fb339, 0x4a8f3a].map(c => new THREE.Color(c));
   let tc = 0;
   for (let k = 0; k < TREE_N * 6 && tc < TREE_N; k++) {
     const x = rand(minX - 260, maxX + 260), z = rand(minZ - 260, maxZ + 260); if (!freeAt(x, z, 2.5)) continue;
@@ -594,18 +610,44 @@ function buildWorld(ti) {
     dm.position.set(x, 1.5 * s, z); dm.rotation.set(0, rand(0, 6), 0); dm.scale.set(s, s, s); dm.updateMatrix(); trunks.setMatrixAt(tc, dm.matrix);
     dm.position.set(x, 4.2 * s, z); dm.updateMatrix(); crowns.setMatrixAt(tc, dm.matrix);
     dm.position.set(x + 0.8 * s, 5.6 * s, z + 0.4 * s); dm.updateMatrix(); crowns2.setMatrixAt(tc, dm.matrix);
+    const lc = pick(leafCols); crowns.setColorAt(tc, lc); crowns2.setColorAt(tc, lc.clone().offsetHSL(0, 0, 0.06));
     tc++;
   }
   trunks.count = crowns.count = crowns2.count = tc; root.add(trunks, crowns, crowns2);
+  if (crowns.instanceColor) { crowns.instanceColor.needsUpdate = true; crowns2.instanceColor.needsUpdate = true; }
+  {
+    const tuftN = IS_TOUCH ? 1400 : 3000, tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.16, 0.55, 4), lam({ color: 0xffffff }), tuftN);
+    const flowerN = IS_TOUCH ? 300 : 700, flw = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 6, 4), lam({ color: 0xffffff }), flowerN);
+    const gc = [0x5f9e34, 0x74b443, 0x86c24f, 0x4d8a2c].map(c => new THREE.Color(c)), fc = [0xffffff, 0xffeb3b, 0xf48fb1, 0xce93d8, 0xffffff].map(c => new THREE.Color(c));
+    let t = 0, fl = 0;
+    for (let n = 0; n < tuftN * 3 && (t < tuftN || fl < flowerN); n++) {
+      const i = Math.floor(Math.random() * N), sg = Math.random() < 0.5 ? 1 : -1;
+      if (forkO[i] > 0 && fork && sg === fork.s) continue;
+      const lat = Math.random() < 0.6 ? rand(W / 2 + 1.6, FENCE - 0.6) : rand(FENCE + 0.8, FENCE + 7);
+      const x = pts[i].x + sides[i].x * sg * lat + rand(-1, 1), z = pts[i].z + sides[i].z * sg * lat + rand(-1, 1);
+      if (t < tuftN) { const s = rand(0.7, 1.4); dm.position.set(x, 0.25 * s, z); dm.rotation.set(rand(-0.2, 0.2), rand(0, 6), rand(-0.2, 0.2)); dm.scale.set(s, s, s); dm.updateMatrix(); tuft.setMatrixAt(t, dm.matrix); tuft.setColorAt(t, pick(gc)); t++; }
+      else if (fl < flowerN) { dm.position.set(x, 0.32, z); dm.rotation.set(0, 0, 0); dm.scale.set(1, 0.7, 1); dm.updateMatrix(); flw.setMatrixAt(fl, dm.matrix); flw.setColorAt(fl, pick(fc)); fl++; }
+    }
+    tuft.count = t; flw.count = fl; if (tuft.instanceColor) tuft.instanceColor.needsUpdate = true; if (flw.instanceColor) flw.instanceColor.needsUpdate = true;
+    tuft.userData.noCast = true; flw.userData.noCast = true; root.add(tuft, flw);
+  }
   const baleN = 40, bales = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.9, 0.9, 1.5, 14), [M.hay, M.hayEnd, M.hayEnd], baleN); let bc = 0;
   for (let k = 0; k < N && bc < baleN; k += Math.floor(N / baleN)) { if (kArr[k] < 1 / 60) continue; const sg = -inner[k] || 1, off = sg * (FENCE + 2.2); dm.position.set(pts[k].x + sides[k].x * off, 0.9, pts[k].z + sides[k].z * off); dm.rotation.set(0, Math.atan2(tans[k].x, tans[k].z), Math.PI / 2); dm.scale.set(1, 1, 1); dm.updateMatrix(); bales.setMatrixAt(bc++, dm.matrix); }
   bales.count = bc; root.add(bales);
+  const mtnMat = lam({ color: 0x9db4c8, fog: false }), snowMat = lam({ color: 0xf4f8fb, fog: false }), farHill = lam({ color: 0x8fb06a, fog: false });
+  for (let k = 0; k < 18; k++) {
+    const a = k / 18 * Math.PI * 2 + rand(0, 0.25), r = rand(1500, 1750), hh = rand(260, 460), rr = rand(260, 420);
+    const mt = new THREE.Mesh(new THREE.ConeGeometry(rr, hh, 7), mtnMat); mt.position.set(cx + Math.cos(a) * r, hh / 2 - 20, cz + Math.sin(a) * r); mt.rotation.y = rand(0, 6); mt.userData.noCast = true; root.add(mt);
+    const sn = new THREE.Mesh(new THREE.ConeGeometry(rr * 0.32, hh * 0.32, 7), snowMat); sn.position.set(mt.position.x, hh - 20 - hh * 0.16 + 1, mt.position.z); sn.rotation.y = mt.rotation.y; sn.userData.noCast = true; root.add(sn);
+  }
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + rand(0, 0.3), r = rand(1150, 1350), hh = rand(90, 170); const hl = new THREE.Mesh(new THREE.SphereGeometry(rand(200, 320), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), farHill); hl.scale.y = hh / 260; hl.position.set(cx + Math.cos(a) * r, -4, cz + Math.sin(a) * r); hl.userData.noCast = true; root.add(hl); }
   const hillMat = lam({ color: 0x86a85a });
   for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2 + rand(0, 0.2), r = rand(700, 1000), h = rand(50, 140); const hill = new THREE.Mesh(new THREE.SphereGeometry(rand(150, 260), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hillMat); hill.scale.y = h / 200; hill.position.set(cx + Math.cos(a) * r, -2, cz + Math.sin(a) * r); root.add(hill); }
 
   const boxes = [];
   const crateMat = lam({ map: TEX.crate, transparent: true, opacity: 0.95 });
-  for (const f of [0.2, 0.5, 0.78]) { const i = wrap(Math.round(f * N)); for (const off of [-4.5, -1.5, 1.5, 4.5]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), crateMat); place(m, i, off, 1.2); boxes.push({ m, i, off, x: m.position.x, z: m.position.z, t: 0 }); } }
+  const rowCounts = [[3, 2, 1], [2, 1, 3], [1, 3, 2], [3, 1, 2]][ti % 4], rowOffs = { 3: [-4, 0, 4], 2: [-2.6, 2.6], 1: [[-3, 0, 3][ti % 3]] };
+  for (const [ri, f] of [0.2, 0.5, 0.78].entries()) { const i = wrap(Math.round(f * N)); for (const off of rowOffs[rowCounts[ri]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), crateMat); place(m, i, off, 1.2); boxes.push({ m, i, off, x: m.position.x, z: m.position.z, t: 0 }); } }
 
   const pads = [];
   if (fork) {
@@ -617,6 +659,7 @@ function buildWorld(ti) {
       for (const fr of [0.35, 0.65]) { const i = wrap(fork.a + Math.floor(fork.len * fr)), o = fs0 * forkO[i]; const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), basic({ map: padTex })); m.rotation.order = "YXZ"; place(m, i, o, 0.09); m.rotation.x = -Math.PI / 2; pads.push({ x: m.position.x, z: m.position.z }); }
     }
   }
+  root.traverse(o => { if (!o.isMesh) return; o.receiveShadow = true; o.castShadow = !o.userData.flat && !o.userData.noCast && o !== ground; });
   return { root, T, pts, tans, sides, LEN, SEG, kArr, inner, racingLine, wrap, START, minX, maxX, minZ, maxZ, boxes, anim, nearest, forkO, fork, pads };
 }
 
@@ -633,7 +676,7 @@ function sampleAt(s, off) {
 const relS = (a, b) => ((((b - a) % world.LEN) + world.LEN * 1.5) % world.LEN) - world.LEN / 2;
 function nearestLocal(x, z, guess) { let best = 1e9, bi = guess; for (let k = -40; k <= 40; k++) { const i = world.wrap(guess + k), dx = world.pts[i].x - x, dz = world.pts[i].z - z, d = dx * dx + dz * dz; if (d < best) { best = d; bi = i; } } return bi; }
 
-let diff = store.get("ciftlik-zorluk"); if (!DIFF[diff]) diff = "orta";
+let diff = "tek";
 let charIdx = parseInt(store.get("ciftlik-surucu") || "0", 10); if (!(charIdx >= 0 && charIdx < CHARS.length)) charIdx = 0;
 let ctrl = store.get("ciftlik-kontrol"); if (ctrl !== "tus") ctrl = "egme";
 let sens = store.get("ciftlik-hassas"); if (!["az", "orta", "cok"].includes(sens)) sens = "orta";
@@ -814,9 +857,7 @@ function drawItemIcon(it, n) {
 }
 
 function rollItem(k) {
-  const rank = rankOf(k);
-  const tbl = rank <= 1 ? ["yumurta", "yumurta", "saman", "camur", "saman"] : rank <= 3 ? ["yumurta", "saman", "camur", "havuc", "yumurta"] : ["havuc", "havuc3", "yumurta", "havuc3", "camur"];
-  k.item = pick(tbl); k.itemN = k.item === "havuc3" ? 3 : 1;
+  k.item = pick(["yumurta", "saman", "camur", "havuc", "havuc3"]); k.itemN = k.item === "havuc3" ? 3 : 1;
   if (k.isPlayer) { drawItemIcon(k.item, k.itemN); beep(700, 1200, 0.12, "triangle"); }
 }
 function useItem(k) {
@@ -975,7 +1016,7 @@ function updateAI(dt, canDrive) {
     let target = 0;
     if (canDrive && a.spinT <= 0) {
       target = a.prof[i];
-      if (st.mode === "race" && a.finished === null) target *= 1 - clamp((progA(a) - pp) * 0.9, -D0.boost, D0.ahead);
+      if (st.mode === "race" && a.finished === null) target *= 1 - clamp((progA(a) - pp) * D0.band, -D0.boost, D0.ahead);
       if (a.boostT > 0) target *= 1.35; if (a.mudT > 0) target *= 0.5;
     }
     let desired = world.racingLine[i] + a.bias;
@@ -1188,6 +1229,7 @@ function loop(now) {
   }
   if (st.noteT > 0) { st.noteT -= dt; if (st.noteT <= 0) $("note").textContent = ""; }
   updateHud(dt);
+  if (player) followSun(player.x, player.z); else if (menuKart.obj) followSun(menuKart.obj.g.position.x, menuKart.obj.g.position.z);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
