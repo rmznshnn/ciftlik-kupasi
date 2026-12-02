@@ -161,7 +161,6 @@ body{margin:0}
   <canvas id="map" width="300" height="252" hidden></canvas>
   <button class="actbtn" id="useBtn">EŞYA</button>
   <button class="actbtn" id="nosBtn">NİTRO</button>
-  <button class="actbtn" id="driftBtn">DRİFT</button>
 
   <div class="lights" id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div class="center" id="warn" hidden>TERS YÖN</div>
@@ -170,7 +169,6 @@ body{margin:0}
   <div class="pad" id="pad" hidden>
     <button data-k="left" class="dir" aria-label="Sola">◀</button>
     <button data-k="right" class="dir" aria-label="Sağa">▶</button>
-    <button data-k="drift">DRİFT</button>
     <button data-a="use">EŞYA</button>
     <button data-a="nos">NİTRO</button>
     <button data-k="down">FREN</button>
@@ -203,8 +201,8 @@ body{margin:0}
         <button class="btn" id="cup2Btn">MEVSİM KUPASI</button>
         <button class="btn ghost" id="singleBtn">TEK YARIŞ</button>
       </div>
-      <p class="small desk">Ok tuşları: sür · Shift ya da Z: drift · Boşluk: eşya · X ya da N: nitro · C: kamera · P: duraklat. Gamepad de çalışır.</p>
-      <p class="small touchonly" id="tiltHelp">Telefonu yan tut, direksiyon gibi çevir. Sağ yarı gaz, sol yarı fren. Drift, eşya ve nitro için yuvarlak tuşlar.</p>
+      <p class="small desk">Ok tuşları: sür · Boşluk: eşya · X ya da N: nitro · C: kamera · P: duraklat. Gamepad de çalışır.</p>
+      <p class="small touchonly" id="tiltHelp">Telefonu yan tut, direksiyon gibi çevir. Sağ yarı gaz, sol yarı fren. Eşya ve nitro için yuvarlak tuşlar.</p>
     </div>
   </div>
 
@@ -1178,13 +1176,33 @@ function buildWorld(ti) {
   if (fork) {
     const mi = wrap(fork.a + Math.floor(fork.len / 2));
     for (const d of [-3, 0, 3]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), crateMat); place(m, mi, fs0 * forkO[mi] + d, 1.25); boxes.push({ m, i: mi, off: fs0 * forkO[mi] + d, x: m.position.x, z: m.position.z, y: HR[mi], t: 0 }); }
-    if (fork.longer) for (const fr of [0.35, 0.65]) { const i = wrap(fork.a + Math.floor(fork.len * fr)), o = fs0 * forkO[i]; const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), basic({ map: TEX.pad, transparent: true })); m.rotation.order = "YXZ"; place(m, i, o, 0.1); m.rotation.x = -Math.PI / 2; m.userData.flat = true; pads.push({ x: m.position.x, z: m.position.z, i, off: o }); }
+
   }
   for (const fr of [0.36, 0.88]) { let found = -1; for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 50)) { found = i; break; } } for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 34)) { found = i; break; } } if (found < 0) continue;
     const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(6.5, 1.5); shape.lineTo(6.5, 0); shape.lineTo(0, 0);
     const geo = new THREE.ExtrudeGeometry(shape, { depth: W - 1, bevelEnabled: false }); geo.rotateY(-Math.PI / 2); geo.translate((W - 1) / 2, 0, 0);
     const rmp = new THREE.Mesh(geo, [toon(0xffffff, { map: TEX.chevron }), M.planks]); place(rmp, found, 0, 0.02); ramps.push({ i: found }); mark(found, 40);
     for (const sg of [-1, 1]) place(new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 8), toon(0xff7043)), wrap(found + 3), sg * (W / 2 + 0.6), 0.6); }
+  const zones = [];
+  {
+    const zTex = canvasTex(64, 64, g => { const gr = g.createLinearGradient(0, 64, 0, 0); gr.addColorStop(0, "#00b8d4"); gr.addColorStop(1, "#7c4dff"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.fillStyle = "#fff"; for (let y = 0; y < 2; y++) { g.beginPath(); g.moveTo(10, 46 - y * 32); g.lineTo(32, 26 - y * 32); g.lineTo(54, 46 - y * 32); g.lineTo(54, 56 - y * 32); g.lineTo(32, 36 - y * 32); g.lineTo(10, 56 - y * 32); g.fill(); } });
+    zTex.repeat.set(3, 1);
+    const zMat = basic({ map: zTex, transparent: true, opacity: 0.88, side: DS, depthWrite: false });
+    anim.water.push({ tex: zTex, sx: 0, sy: -1.6 });
+    const ZL = 46;
+    for (const fr of [0.33, 0.68]) {
+      let found = -1;
+      for (let d = 0; d < N / 2 && found < 0; d += 3) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); let ok = true; for (let k = -2; k < ZL + 2; k++) { const ii = wrap(i + k); if (busy.has(ii) || forkO[ii] > 0 || noFence(ii)) { ok = false; break; } } if (ok) { found = i; break; } }
+      if (found < 0) continue;
+      ribbon(-W / 2 + 0.6, W / 2 - 0.6, 0.085, 0.085, 4, zMat, found, found + ZL).userData.flat = true;
+      zones.push({ a: found, b: found + ZL, alt: false }); mark(found + ZL / 2, ZL / 2 + 4);
+    }
+    if (fork) {
+      const za = fork.a + 26, zb = fork.a + fork.len - 26;
+      ribbon(i => fs0 * forkO[i] - W / 2 + 0.6, i => fs0 * forkO[i] + W / 2 - 0.6, 0.09, 0.09, 4, zMat, za, zb).userData.flat = true;
+      zones.push({ a: za, b: zb, alt: true });
+    }
+  }
   for (const [n2, fr] of [0.12, 0.45, 0.66].entries()) { let found = -1; for (let d = 0; d < N / 4 && found < 0; d += 3) { const i = wrap(Math.round(fr * N) + d); if (straight(i, 8)) found = i; } if (found < 0) continue;
     const o = [-3.2, 3.2, 0][n2], m = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), basic({ map: TEX.pad, transparent: true, opacity: 0.95 })); m.rotation.order = "YXZ"; place(m, found, o, 0.095); m.rotation.x = -Math.PI / 2; m.userData.flat = true; pads.push({ x: m.position.x, z: m.position.z, i: found, off: o }); mark(found, 6); }
   if (T.mud) for (const fr of [0.3, 0.62, 0.93]) { let found = -1; for (let d = 0; d < N / 5 && found < 0; d += 3) { const i = wrap(Math.round(fr * N) + d); if (!busy.has(i) && forkO[i] === 0) found = i; } if (found < 0) continue; const o = rand(-3.5, 3.5), m = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), basic({ map: TEX.mud, transparent: true, depthWrite: false })); m.rotation.order = "YXZ"; place(m, found, o, 0.09); m.rotation.x = -Math.PI / 2; m.rotation.z = rand(0, 6); m.userData.flat = true; mud.push({ x: m.position.x, z: m.position.z, r: 2.6 }); mark(found, 5); }
@@ -1192,7 +1210,7 @@ function buildWorld(ti) {
 
   root.traverse(o => { if (!o.isMesh) return; o.receiveShadow = true; o.castShadow = !o.userData.flat && !o.userData.noCast && !o.isPoints; });
   for (const b of boxes) b.m.castShadow = true;
-  return { skirts, root, T, pts, tans, sides, LEN, SEG, kArr, inner, racingLine, wrap, START, minX, maxX, minZ, maxZ, boxes, anim, nearest, forkO, fork, pads, ramps, mud, HR, hAt, gh, LIM, stream, bridge, barnRange };
+  return { zones, skirts, root, T, pts, tans, sides, LEN, SEG, kArr, inner, racingLine, wrap, START, minX, maxX, minZ, maxZ, boxes, anim, nearest, forkO, fork, pads, ramps, mud, HR, hAt, gh, LIM, stream, bridge, barnRange };
 }
 function speedProfile(A, top) {
   const BR = 26, v = world.kArr.map(k => Math.min(top, Math.sqrt(A / Math.max(k, 1e-5))));
@@ -1201,7 +1219,7 @@ function speedProfile(A, top) {
 }
 function sampleAt(s, off) {
   const f = (((s % world.LEN) + world.LEN) % world.LEN) / world.SEG, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, t = f - Math.floor(f);
-  const p = world.pts[i0].clone().lerp(world.pts[i1], t), sd = world.sides[i0], tan = world.tans[i0].clone().lerp(world.tans[i1], t).normalize();
+  const p = world.pts[i0].clone().lerp(world.pts[i1], t), s0 = world.sides[i0], s1 = world.sides[i1], sx = s0.x + (s1.x - s0.x) * t, sz = s0.z + (s1.z - s0.z) * t, sl = Math.hypot(sx, sz) || 1, sd = { x: sx / sl, z: sz / sl }, tan = world.tans[i0].clone().lerp(world.tans[i1], t).normalize();
   return { x: p.x + sd.x * off, z: p.z + sd.z * off, h: Math.atan2(tan.x, tan.z), i: i0, gy: lerp(world.HR[i0], world.HR[i1], t) };
 }
 const relS = (a, b) => ((((b - a) % world.LEN) + world.LEN * 1.5) % world.LEN) - world.LEN / 2;
@@ -1243,7 +1261,7 @@ function askWake() { try { navigator.wakeLock?.request("screen").catch(() => {})
 function buzz(ms) { try { navigator.vibrate?.(ms); } catch (e) {} }
 
 const keys = { left: false, right: false, up: false, down: false, drift: false };
-const keyMap = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ShiftLeft: "drift", ShiftRight: "drift", KeyZ: "drift" };
+const keyMap = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down" };
 let camMode = 0;
 const touchPtrs = new Map();
 const releaseAll = () => { for (const k in keys) keys[k] = false; touchPtrs.clear(); document.querySelectorAll(".zone,.pad button,.actbtn").forEach(z => z.classList.remove("on")); };
@@ -1295,12 +1313,6 @@ for (const [id, a] of [["useBtn", "use"], ["nosBtn", "nos"]]) {
   const b = $(id);
   b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); b.classList.add("on"); onAction(a); });
   b.addEventListener("pointerup", () => b.classList.remove("on")); b.addEventListener("pointercancel", () => b.classList.remove("on"));
-}
-{
-  const b = $("driftBtn");
-  b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); b.classList.add("on"); keys.drift = true; try { b.setPointerCapture(e.pointerId); } catch (er) {} });
-  const off = () => { b.classList.remove("on"); keys.drift = false; };
-  b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("lostpointercapture", off);
 }
 const touchEl = $("touch");
 const syncPedals = () => { const v = [...touchPtrs.values()]; keys.down = v.includes("down"); keys.up = v.includes("up"); $("zoneL").classList.toggle("on", keys.down); $("zoneR").classList.toggle("on", keys.up); };
@@ -1361,7 +1373,7 @@ function startRace(ti) {
   setLamps(0); syncSettings(); drawItemIcon(null);
   firstCam = true; askWake(); goLandscape(); enableMotion(); audioInit();
   if (tiltOn()) setTimeout(() => { if (st.mode === "count") note("Sağ yarı gaz · Sol yarı fren"); }, 400);
-  else if (!IS_TOUCH) setTimeout(() => { if (st.mode === "count") note("Shift ile drift at, Boşluk ile eşya kullan"); }, 400);
+  else if (!IS_TOUCH) setTimeout(() => { if (st.mode === "count") note("Boşluk ile eşya, X ile nitro kullan"); }, 400);
   mapPath = null;
 }
 function recover() {
@@ -1418,19 +1430,6 @@ function updatePlayer(dt, canDrive) {
     steerIn = clamp(steerIn + (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + pad.steer, -1, 1);
   }
   p.steer += (steerIn - p.steer) * Math.min(1, dt * (useTilt ? 12 : IS_TOUCH ? 7 : 10));
-  const wantDrift = drive && (keys.drift || pad.drift);
-  if (p.air > 0.8 && wantDrift && !p.driftHeld && !p.trickDone && p.airT < 0.7) { p.trickT = 0.5; p.trickDone = true; sfx.trick(); }
-  if (!p.drift && wantDrift && !p.driftHeld && Math.abs(p.steer) > 0.2 && p.speed > 12 && p.air <= 0.05) startDrift(p, Math.sign(p.steer));
-  else if (!p.drift && wantDrift && Math.abs(p.steer) > 0.35 && p.speed > 14 && p.air <= 0.05) startDrift(p, Math.sign(p.steer));
-  p.driftHeld = wantDrift;
-  if (p.drift) {
-    if (!wantDrift || p.speed < 8 || p.spinT > 0) endDrift(p);
-    else if (p.air <= 0.05) {
-      const into = p.steer * p.drift; p.driftT += dt * (0.75 + 0.55 * Math.max(0, into));
-      const lvl = p.driftT > 2.5 ? 3 : p.driftT > 1.6 ? 2 : p.driftT > 0.75 ? 1 : 0;
-      if (lvl > p.driftLvl) { p.driftLvl = lvl; sfx.driftLevel(lvl); p.nitro = Math.min(1, p.nitro + 0.03); }
-    }
-  }
   const onAlt = isOnAlt(p), onGrass = roadDist(p) > W / 2 + 1.2;
   const top = p.top * (onGrass ? 0.6 : onAlt ? world.fork.slow : 1) * topMul(p);
   const autoGas = IS_TOUCH && !tiltOn();
@@ -1505,6 +1504,7 @@ function finishKart(k) {
 }
 
 function updateAI(dt, canDrive) {
+  const w2 = world.wrap;
   const racing = st.mode === "race" || st.mode === "menu";
   let pp;
   if (player) pp = progP(player); else { let s = 0; for (const k of karts) s += progA(k); pp = s / Math.max(1, karts.length); }
@@ -1520,18 +1520,17 @@ function updateAI(dt, canDrive) {
       if (a.finished === null) target *= 1 - clamp((progA(a) - pp) * AI.band, -AI.boost, AI.ahead);
       target *= topMul(a);
       if (a.blindT > 0) target *= 0.85;
-      if (racing && st.mode !== "count") { a.nitro = Math.min(1, a.nitro + dt * 0.01); if (a.nitro >= 0.34 && a.nosT <= 0 && world.kArr[i] < 1 / 140 && Math.random() < dt * 0.5) { a.nitro -= 0.34; a.nosT = 1.6; } }
+      if (racing && st.mode !== "count") { a.nitro = Math.min(1, a.nitro + dt * 0.022); if (a.nitro >= 0.34 && a.nosT <= 0 && a.boostT <= 0 && world.kArr[w2(i + 15)] < 1 / 90 && Math.random() < dt * 1.6) { a.nitro -= 0.34; a.nosT = 1.6; if (player && Math.hypot(a.x - player.x, a.z - player.z) < 45) sfx.nitroFar(); } }
     }
     let desired = world.racingLine[i] + a.bias;
-    const fk = world.fork, Oi = world.forkO[i] || 0;
+    const fk = world.fork, Oi = forkAt(a.s);
     if (fk && Oi === 0) a.inFork = false;
     if (fk && Oi > 0 && !a.inFork && a.forkLap !== Math.floor(progA(a))) { a.forkLap = Math.floor(progA(a)); a.inFork = Math.random() < (fk.longer ? 0.3 : 0.45); }
-    const hot = world.kArr[i] > 1 / 50 && a.speed > 17 && !(a.inFork && Oi > 0) && a.spinT <= 0 && canDrive;
-    a.driftVis = hot ? (world.inner[i] || 0) : 0;
-    if (hot) a.cornerT += dt; else { if (a.cornerT > 1.2) { a.boostT = Math.max(a.boostT, a.cornerT > 2.2 ? 0.7 : 0.45); a.boostMul = Math.max(a.boostMul, 1.16); spark(a.x - Math.sin(a.h) * 1.3, a.gy + 0.5, a.z - Math.cos(a.h) * 1.3, 6, [a.cornerT > 1.8 ? DRIFT_COL[2] : DRIFT_COL[1]], 0.9); } a.cornerT = 0; }
-    a.slip += ((hot ? a.driftVis * 0.38 : 0) - a.slip) * Math.min(1, dt * 6);
+    const offPrev = a.off;
     if (a.inFork && Oi > 0) {
-      a.off = fk.s * Oi + clamp(a.bias, -2, 2);
+      if (a.forkB === undefined || a.forkB === null) a.forkB = a.off - fk.s * Oi;
+      a.forkB += clamp(clamp(a.bias, -2, 2) - a.forkB, -2.5 * dt, 2.5 * dt);
+      a.off = fk.s * Oi + a.forkB;
       if (target > 0) target *= fk.slow;
     } else {
       for (const pd of world.pads) { const ds = relS(a.s, pd.i * world.SEG); if (ds > 0 && ds < 35 && Math.abs(pd.off - a.off) < 5.5) { desired = pd.off; break; } }
@@ -1550,12 +1549,18 @@ function updateAI(dt, canDrive) {
       }
       if (lo <= hi) desired = clamp(desired, lo, hi);
       if (a.blindT > 0) desired += Math.sin(st.time * 3 + a.ci) * 3;
-      a.off += clamp(clamp(desired, -5.6, 5.6) - a.off, -4 * dt, 4 * dt);
+      const wantV = clamp((clamp(desired, -5.6, 5.6) - a.off) * 2.2, -4, 4);
+      a.offV = (a.offV || 0) + clamp(wantV - (a.offV || 0), -9 * dt, 9 * dt);
+      a.off += a.offV * dt;
     }
     if (target > a.speed) a.speed = Math.min(target, a.speed + a.acc * (a.boostT > 0 || a.nosT > 0 ? 2 : 1) * dt * Math.max(0.2, 1 - 0.3 * a.speed / a.top));
     else a.speed = Math.max(target, a.speed - 26 * dt);
     if (a.spinT > 0) a.speed *= Math.pow(0.4, dt);
     a.s += a.speed * dt;
+    if (!(a.inFork && Oi > 0)) a.forkB = null;
+    const latV = dt > 0 ? clamp((a.off - offPrev) / dt, -30, 30) : 0;
+    if (a.inFork && Oi > 0) a.offV = 0;
+    a.yawV = (a.yawV || 0) + (-Math.atan2(latV, Math.max(a.speed, 6)) - (a.yawV || 0)) * Math.min(1, dt * 10);
     placeAI(a);
     let dh = a.h - a.prevH; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.prevH = a.h;
     a.steerVis += (clamp(-dh / Math.max(dt, 1e-3) / 1.6, -1, 1) - a.steerVis) * Math.min(1, dt * 6);
@@ -1563,10 +1568,11 @@ function updateAI(dt, canDrive) {
     if (racing && st.mode !== "count" && canDrive && a.item && a.spinT <= 0 && a.rollT <= 0) aiItem(a, dt, i);
   }
 }
+function forkAt(s) { const f = (((s % world.LEN) + world.LEN) % world.LEN) / world.SEG, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, t = f - Math.floor(f); return (world.forkO[i0] || 0) * (1 - t) + (world.forkO[i1] || 0) * t; }
 function placeAI(a) {
-  const Oi = world.forkO[world.wrap(Math.floor(a.s / world.SEG))] || 0;
+  const Oi = forkAt(a.s);
   a.off = a.inFork && Oi > 0 ? clamp(a.off, world.fork.s * Oi - 6, world.fork.s * Oi + 6) : clamp(a.off, -6, 6);
-  const p = sampleAt(a.s, a.off); a.x = p.x; a.z = p.z; a.h = p.h; a.idx = p.i; a.lat = a.off; a.gy = p.gy;
+  const p = sampleAt(a.s, a.off); a.x = p.x; a.z = p.z; a.h = p.h + (a.yawV || 0); a.idx = p.i; a.lat = a.off; a.gy = p.gy;
 }
 function aiItem(a, dt, i) {
   a.aiItemT -= dt * AI.itemRate; if (a.aiItemT > 0) return;
@@ -1717,6 +1723,12 @@ function updateItems(dt) {
       }
     }
   }
+  for (const k of karts) {
+    let inZ = null;
+    if (k.air < 1) for (const z of world.zones) { if (((k.idx - z.a + N) % N) > (z.b - z.a)) continue; const c = z.alt ? world.fork.s * world.forkO[k.idx] : 0; if (Math.abs(k.lat - c) < W / 2 + 0.3) { inZ = z; break; } }
+    if (inZ) { k.boostT = Math.max(k.boostT, 0.3); k.boostMul = Math.max(k.boostMul, inZ.alt ? 1.22 : 1.3); if (k.isPlayer && !k.inZone) { note("Hız yolu!"); sfx.pad(); } }
+    k.inZone = !!inZ;
+  }
   for (const pd of world.pads) for (const k of karts) if (k.air < 1 && Math.hypot(k.x - pd.x, k.z - pd.z) < 2.6 && k.boostT < 0.3) { k.boostT = 1.0; k.boostMul = Math.max(k.boostMul, 1.34); if (k.isPlayer) { note("Hız!"); sfx.pad(); } }
   for (const m of world.mud) for (const k of karts) if (k.air < 0.5 && Math.hypot(k.x - m.x, k.z - m.z) < m.r + 0.6) { if (k.mudT < 0.1 && k.isPlayer) { sfx.mud(); note("Çamur!"); } k.mudT = 0.35; k.mudMul = Math.min(k.mudMul, 0.72); if (Math.random() < 0.5) mudSplash(k); }
   for (let n = projectiles.length - 1; n >= 0; n--) {
@@ -1761,7 +1773,7 @@ function updateItems(dt) {
 function airUpdate(k, dt) {
   k.airCool = Math.max(0, k.airCool - dt);
   if (k.air <= 0.4 && k.vy < 4) {
-    for (const r of world.ramps) { const d = world.wrap(k.idx - r.i); if (d <= 4 && k.airCool <= 0 && Math.abs(k.lat) < W / 2 + 0.5 && k.speed > 10) { k.vy = clamp(k.speed * 0.34, 7, 14); k.air = 0.8; k.airCool = 1.4; k.airT = 0; k.trickDone = false; if (!k.isPlayer && Math.random() < 0.55) { k.trickT = 0.5; k.trickDone = true; } if (k.isPlayer) { sfx.ramp(); note("Havada drift tuşuna bas: numara!"); } } }
+    for (const r of world.ramps) { const d = world.wrap(k.idx - r.i); if (d <= 4 && k.airCool <= 0 && Math.abs(k.lat) < W / 2 + 0.5 && k.speed > 10) { k.vy = clamp(k.speed * 0.34, 7, 14); k.air = 0.8; k.airCool = 1.4; k.airT = 0; k.trickDone = false; if (k.isPlayer) sfx.ramp(); } }
   }
   if (k.air > 0) {
     k.airT += dt; k.vy -= 26 * dt; k.air += k.vy * dt;
@@ -1838,8 +1850,8 @@ function audioInit() {
   try {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const ctx = AU.ctx = new C();
-    AU.master = ctx.createGain(); AU.master.gain.value = 0.9; AU.master.connect(ctx.destination);
-    AU.sfxG = ctx.createGain(); AU.sfxG.gain.value = AU.sfx ? 0.45 : 0; AU.sfxG.connect(AU.master);
+    AU.master = ctx.createGain(); AU.master.gain.value = 0.7; AU.master.connect(ctx.destination);
+    AU.sfxG = ctx.createGain(); AU.sfxG.gain.value = AU.sfx ? 0.35 : 0; AU.sfxG.connect(AU.master);
     AU.musG = ctx.createGain(); AU.musG.gain.value = AU.mus ? 0.3 : 0; AU.musG.connect(AU.master);
     const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.noise = nb;
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -1896,6 +1908,7 @@ const sfx = {
   roll() { const t = AU.ctx ? AU.ctx.currentTime : 0; for (let k = 0; k < 6; k++) tone(600 + k * 90, 600 + k * 90, 0.05, "square", 0.025, t + k * 0.13, 2400); tone(900, 1400, 0.16, "triangle", 0.06, t + 0.85); },
   crate() { tone(700, 1200, 0.12, "triangle", 0.06); noiseHit(0.12, 0.05, 1800, 1); },
   use(it) { if (it === "biber") { tone(200, 1100, 0.5, "sawtooth", 0.06, 0, 2500); noiseHit(0.6, 0.08, 700, 0.6); } else if (it === "sut") { tone(500, 900, 0.3, "sine", 0.06); tone(750, 1300, 0.3, "sine", 0.04, AU.ctx ? AU.ctx.currentTime + 0.08 : 0); } else if (it === "camur" || it === "saman") tone(240, 150, 0.15, "triangle", 0.06); else tone(520, 300, 0.12, "square", 0.05, 0, 1800); },
+  nitroFar() { tone(260, 900, 0.4, "sawtooth", 0.035, 0, 2200); noiseHit(0.4, 0.04, 900, 0.7); },
   nitro() { tone(300, 1200, 0.45, "sawtooth", 0.06, 0, 3000); noiseHit(0.5, 0.07, 900, 0.7); },
   hit() { tone(220, 70, 0.45, "sawtooth", 0.09, 0, 900); noiseHit(0.3, 0.08, 500, 0.8); },
   splat() { noiseHit(0.25, 0.14, 400, 0.6); tone(160, 60, 0.2, "sine", 0.1); },
@@ -1909,7 +1922,7 @@ const sfx = {
   lastLap() { const t = AU.ctx ? AU.ctx.currentTime : 0; [523, 659, 784, 1046].forEach((f, k) => tone(f, f, 0.14, "square", 0.04, t + k * 0.1, 2400)); },
   finish(r) { const t = AU.ctx ? AU.ctx.currentTime : 0; const notes = r <= 3 ? [523, 659, 784, 1046, 784, 1046] : [392, 349, 330, 262]; notes.forEach((f, k) => tone(f, f, 0.22, "triangle", 0.07, t + k * 0.14)); }
 };
-function setSfx(on) { AU.sfx = on; store.set("ciftlik-ses", on ? "1" : "0"); if (AU.sfxG) AU.sfxG.gain.value = on ? 0.45 : 0; syncSound(); }
+function setSfx(on) { AU.sfx = on; store.set("ciftlik-ses", on ? "1" : "0"); if (AU.sfxG) AU.sfxG.gain.value = on ? 0.35 : 0; syncSound(); }
 function setMus(on) { AU.mus = on; store.set("ciftlik-muzik", on ? "1" : "0"); if (AU.musG) AU.musG.gain.value = on ? 0.3 : 0; syncSound(); }
 function syncSound() { $("sfxBtn").setAttribute("aria-pressed", String(AU.sfx)); $("sfxBtn").style.opacity = AU.sfx ? 1 : 0.5; $("musBtn").setAttribute("aria-pressed", String(AU.mus)); $("musBtn").style.opacity = AU.mus ? 1 : 0.5; }
 $("sfxBtn").onclick = () => { audioInit(); setSfx(!AU.sfx); };
@@ -2184,6 +2197,7 @@ function poseKart(k, dt) {
     if (Math.random() < 0.8) for (const s of [-1, 1]) emit(dl ? FX.add : FX.pool, k.x - fx * 1.0 + rx * s * 0.85, k.gy + 0.25, k.z - fz * 1.0 + rz * s * 0.85, DRIFT_COL[dl], dl ? 0.32 : 0.5, rand(-2, 2) - fx * 3, rand(1, 3), rand(-2, 2) - fz * 3, rand(0.2, 0.35), 0.1, dl ? 10 : 0, dl ? 1 : 0.6);
     k.skidT -= dt; if (k.skidT <= 0) { k.skidT = 0.045; skidMark(k); }
   } else if (k.isPlayer && onGround && k.speed > 12 && (keys.down || pad.brake > 0.3)) { k.skidT -= dt; if (k.skidT <= 0) { k.skidT = 0.05; skidMark(k); } }
+  if (k.nosT > 0) for (let q = 0; q < 2; q++) emit(FX.add, k.x - fx * 1.7 + rand(-0.3, 0.3), y + 0.7, k.z - fz * 1.7 + rand(-0.3, 0.3), pick([0x7c4dff, 0x40c4ff, 0xe040fb]), 0.8, -fx * 6 + rand(-1, 1), rand(0, 1.5), -fz * 6 + rand(-1, 1), rand(0.25, 0.4), 0.6, 0, 1);
   if ((k.nosT > 0 || k.boostT > 0) && Math.random() < 0.8) { const c = k.pepT > 0 ? pick([0xff3d00, 0xffab00, 0xff6d00]) : k.nosT > 0 ? pick([0x7c4dff, 0x40c4ff]) : pick([0xffa000, 0xffeb3b]); emit(FX.add, k.x - fx * 1.6 + rand(-0.2, 0.2), y + 0.65, k.z - fz * 1.6 + rand(-0.2, 0.2), c, 0.55, -fx * 4 + rand(-1, 1), rand(0, 1.5), -fz * 4 + rand(-1, 1), rand(0.2, 0.35), 0.4, 0, 1); }
   if (k.pepT > 0 && Math.random() < 0.3) puff(k.x, y + 2.2, k.z, 0xbdbdbd, 0.6);
   if (k.blindT > 0 && !k.isPlayer && Math.random() < 0.15) emit(FX.pool, k.x, y + 1.6, k.z, 0xc62828, 0.25, rand(-1, 1), -1, rand(-1, 1), 0.5, 0, 6, 1);
