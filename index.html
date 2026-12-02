@@ -831,7 +831,7 @@ function buildWorld(ti) {
       let bd = 1e9, bh = 0; for (const n of drvHash(x, z, qa)) { const d = drivable[n]; const dd = (d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z); if (dd < bd) { bd = dd; bh = d[2]; } } bd = Math.sqrt(bd);
       const edge = Math.min(i, j, nx - i, nz - j) * cell, fade = sstep(0, 160, edge);
       let w = 1 - sstep(FENCE + 3, FENCE + 30, bd);
-      let h = Hbase(x, z) * fade;
+      let h = lerp(-14, Hbase(x, z), fade);
       if (stream) { const ds = streamDist(x, z); w *= 1 - Math.exp(-ds * ds / (2 * 9 * 9)); h -= 3.8 * Math.exp(-ds * ds / (2 * 6.5 * 6.5)); }
       let v = lerp(h, bh, w), mh = 1e9; for (const n of drvHash(x, z, qb)) { const d = drivable[n]; if ((d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z) < 900 && d[2] < mh) mh = d[2]; }
       if (mh < 1e9) v = Math.min(v, mh - 0.3);
@@ -847,7 +847,7 @@ function buildWorld(ti) {
   };
 
   const groundTex = farm ? TEX.meadow : desert ? TEX.sand : winter ? TEX.snowGround : autumn ? TEX.autumnGrass : TEX.grass;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), lam({ map: groundTex })); ground.rotation.x = -Math.PI / 2; ground.position.y = grid ? -0.4 : 0; ground.userData.flat = true; root.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), lam({ map: groundTex })); ground.rotation.x = -Math.PI / 2; ground.position.y = grid ? -14.5 : 0; ground.userData.flat = true; root.add(ground);
   if (grid) {
     const geo = new THREE.PlaneGeometry(grid.nx * grid.cell, grid.nz * grid.cell, grid.nx, grid.nz); geo.rotateX(-Math.PI / 2);
     const pa = geo.attributes.position, uv = geo.attributes.uv;
@@ -1168,7 +1168,7 @@ function buildWorld(ti) {
     const mt = new THREE.Mesh(new THREE.ConeGeometry(rr, hh, 7), mtnMat); mt.position.set(cx + Math.cos(a) * r, hh / 2 - 20, cz + Math.sin(a) * r); mt.rotation.y = rand(0, 6); mt.userData.noCast = true; root.add(mt);
     const sn = new THREE.Mesh(new THREE.ConeGeometry(rr * 0.32, hh * 0.32, 7), snowMat); sn.position.set(mt.position.x, hh - 20 - hh * 0.16 + 1, mt.position.z); sn.rotation.y = mt.rotation.y; sn.userData.noCast = true; root.add(sn);
   }
-  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + rand(0, 0.3), r = rand(1250, 1450), hh = rand(90, 170); const hl = new THREE.Mesh(new THREE.SphereGeometry(rand(220, 340), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), farHill); hl.scale.y = hh / 260; hl.position.set(cx + Math.cos(a) * r, -4, cz + Math.sin(a) * r); hl.userData.noCast = true; root.add(hl); }
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + rand(0, 0.3), r = rand(1250, 1450), hh = rand(90, 170); const hl = new THREE.Mesh(new THREE.SphereGeometry(rand(220, 340), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), farHill); hl.scale.y = hh / 260; hl.position.set(cx + Math.cos(a) * r, grid ? -16 : -4, cz + Math.sin(a) * r); hl.userData.noCast = true; root.add(hl); }
   if (!grid) { const hillMat = lam({ color: desert ? 0xd8955c : winter ? 0xe8eef3 : autumn ? 0xc4a25a : 0x86a85a }); for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2 + rand(0, 0.2), r = rand(700, 1000), hh = rand(50, 140); const hill = new THREE.Mesh(new THREE.SphereGeometry(rand(150, 260), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hillMat); hill.scale.y = hh / 200; hill.position.set(cx + Math.cos(a) * r, -2, cz + Math.sin(a) * r); hill.userData.noCast = true; root.add(hill); } }
 
   const boxes = [], crateMat = toon(0xffffff, { map: TEX.crate });
