@@ -1445,6 +1445,7 @@ function updatePlayer(dt, canDrive) {
   p.x += Math.sin(vh) * p.speed * dt; p.z += Math.cos(vh) * p.speed * dt;
   p.prevRel = world.wrap(p.idx - world.START);
   p.idx = nearestLocal(p.x, p.z, p.idx);
+  if (Math.hypot(p.x - world.pts[p.idx].x, p.z - world.pts[p.idx].z) > FENCE + (world.forkO[p.idx] || 0) + 4) p.idx = world.nearest(p.x, p.z, 1).i;
   fenceCheck(p, dt);
   p.gy = groundAt(p);
 }
