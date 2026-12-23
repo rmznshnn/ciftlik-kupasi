@@ -121,6 +121,12 @@ table.res tr.me td{background:var(--acc);color:#1d1202}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,190px))}#menu{background:rgba(8,12,17,.6);padding-left:20px}}
 @media (max-height:540px){.title{font-size:36px}.title br{display:none}#menu{padding-left:max(24px,env(safe-area-inset-left,0px));gap:8px}.panel{width:min(100%,620px);gap:10px}.card{gap:7px}.who b{font-size:24px}.stats{display:none}.sw button{width:26px;height:26px}.seg button{padding:6px 11px;font-size:13px}.btn{padding:9px 18px;font-size:17px}.posbig{font-size:58px}.posbig small{font-size:22px}.lapbox{font-size:21px}.times b{font-size:23px}.item{width:60px;height:60px}.item canvas{width:44px;height:44px}.drift{top:66px}#map{width:128px;height:108px}.speedo{width:118px;height:106px}.speedo svg{height:118px}.speedo .n{font-size:38px;top:35px}.speedo .u{top:73px;font-size:11px}#note{font-size:23px}.tiles{grid-template-columns:repeat(4,minmax(0,150px));gap:8px}.tiles button{padding:6px 8px}.tiles b{font-size:14px}.tiles canvas{aspect-ratio:2/1}table.res td{padding:3px 10px;font-size:14px}.overlay{gap:9px}}
 @media (prefers-reduced-motion:reduce){#rotate .phone{animation:none;transform:rotate(-90deg)}#speedlines{animation:none}}
+#load{position:absolute;inset:0;z-index:20;background:#10151b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .25s}
+#load.off{opacity:0;pointer-events:none}
+#load b{font-family:var(--display);font-weight:800;font-style:italic;font-size:34px}
+#load i{display:block;width:200px;height:4px;background:rgba(255,255,255,.14);overflow:hidden}
+#load i::after{content:"";display:block;width:40%;height:100%;background:var(--acc);animation:ld 1s ease-in-out infinite}
+@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style>
 </head>
 <body>
@@ -175,6 +181,7 @@ table.res tr.me td{background:var(--acc);color:#1d1202}
     <button class="iconbtn" id="musBtn" aria-label="Müziği aç/kapat">MÜZİK</button>
   </div>
 
+  <div id="load"><b id="loadName">Çiftlik Kupası</b><i></i></div>
   <div class="overlay" id="menu">
     <div class="panel">
       <h1 class="title">Çiftlik<br> <span>Kupası</span></h1>
@@ -390,12 +397,12 @@ const cellN = (u, v, fu, fv, s) => {
 };
 const TS = SIM ? 8 : IS_TOUCH ? (HQ ? 512 : 256) : HQ ? 1024 : 512;
 const dataTex = (d, n, srgb) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = srgb ? (IS_TOUCH ? 2 : 6) : 2; if (srgb) t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; return t; };
-function bakeSurf(n, bump, fn) {
+function bakeRaw(n, bump, fn) {
   const C = new Uint8Array(n * n * 4), Q = new Uint8Array(n * n * 4), G = new Uint8Array(n * n * 4), H = new Float32Array(n * n), o = [0, 0, 0, 0, 1];
   for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k++) { fn((x + 0.5) / n, (y + 0.5) / n, o); const q = k * 4; C[q] = clamp(o[0], 0, 255); C[q + 1] = clamp(o[1], 0, 255); C[q + 2] = clamp(o[2], 0, 255); C[q + 3] = 255; H[k] = o[3]; G[q] = 255; G[q + 1] = clamp(o[4] * 255, 0, 255); G[q + 2] = 0; G[q + 3] = 255; }
   const b = bump * n / 1024;
   for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k++) { const dx = (H[y * n + (x + 1) % n] - H[y * n + (x + n - 1) % n]) * b, dy = (H[((y + 1) % n) * n + x] - H[((y + n - 1) % n) * n + x]) * b, l = 127 / Math.sqrt(dx * dx + dy * dy + 1), q = k * 4; Q[q] = 128 - dx * l; Q[q + 1] = 128 - dy * l; Q[q + 2] = 128 + l; Q[q + 3] = 255; }
-  return { map: dataTex(C, n, true), normalMap: dataTex(Q, n), roughnessMap: dataTex(G, n) };
+  return [C, Q, G];
 }
 const band = (u, c, w) => { const d = (u - c) / w; return Math.exp(-d * d); };
 const tyre = u => Math.min(1, band(u, 0.3, 0.055) + band(u, 0.42, 0.05) + band(u, 0.6, 0.05) + band(u, 0.72, 0.055));
@@ -442,15 +449,22 @@ const SURFGEN = {
     const m = 0.72 + L * 0.3 + f * 0.14 + rp * 0.08 * (1 - t) - t * 0.13; rgb(o, 206, 160, 104, m); o[3] = rp * 1.3 * (1 - t) - t * 1.7 + f * 0.4 + L * 2; o[4] = 0.95;
   }]
 };
-const SURFTEX = {};
-const surfTex = k => SURFTEX[k] || (SURFTEX[k] = bakeSurf(TS, SURFGEN[k][0], SURFGEN[k][1]));
 const GRNGEN = {
   meadow: [7, (u, v, o) => { const L = fbm(u, v, 4, 121, 4), a = vn(u, v, 256, 90, 122), b = vn(u, v, 90, 256, 123), c = fbm(u, v, 22, 124, 3), bl = a * b, dry = sstep(0.56, 0.75, L); const m = 0.42 + bl * 0.9 + c * 0.42; rgb(o, lerp(84, 118, dry), lerp(114, 116, dry), lerp(46, 58, dry), m); o[3] = bl * 3 + c * 1.5; o[4] = 0.96; }],
   autumnGrass: [7, (u, v, o) => { const L = fbm(u, v, 4, 131, 4), a = vn(u, v, 256, 90, 132), b = vn(u, v, 90, 256, 133), c = fbm(u, v, 22, 134, 3), bl = a * b, cl = cellN(u, v, 60, 60, 135), lf = cl[2] > 0.72 ? 1 - sstep(0.16, 0.24, cl[0]) : 0; rgb(o, 138, 122, 62, 0.42 + bl * 0.85 + c * 0.42 + (L - 0.5) * 0.3); if (lf > 0) { o[0] = lerp(o[0], 186, lf); o[1] = lerp(o[1], 74 + cl[2] * 50, lf); o[2] = lerp(o[2], 34, lf); } o[3] = bl * 3 + c * 1.5 + lf; o[4] = 0.96; }],
   snowGround: [5, (u, v, o) => { const L = fbm(u, v, 4, 141, 4), g = fbm(u, v, 30, 142, 3), s = RN[(Math.floor(u * TS) + Math.floor(v * TS) * 257) & 65535] > 0.995; rgb(o, 222, 229, 240, 0.84 + L * 0.14 + g * 0.08); if (s) rgb(o, 255, 255, 255, 1); o[3] = L * 5 + g * 1.4; o[4] = 0.72; }],
   sand: [6, (u, v, o) => { const L = fbm(u, v, 4, 151, 4), f = vn(u, v, 256, 256, 152), rp = Math.sin((v * 26 + (fbm(u, v, 5, 153, 2) - 0.5) * 7) * 6.2832) * 0.5 + 0.5; rgb(o, 214, 162, 108, 0.7 + L * 0.3 + f * 0.13 + rp * 0.07); o[3] = rp * 1.6 + f * 0.5 + L * 3; o[4] = 0.96; }]
 };
-const groundOf = k => SURFTEX["g" + k] || (SURFTEX["g" + k] = bakeSurf(TS, GRNGEN[k][0], GRNGEN[k][1]));
+const bakeSurf = (n, bump, fn) => { const a = bakeRaw(n, bump, fn); return { map: dataTex(a[0], n, true), normalMap: dataTex(a[1], n), roughnessMap: dataTex(a[2], n) }; };
+const SURFTEX = {}, genOf = k => k[0] === "g" && GRNGEN[k.slice(1)] || SURFGEN[k], texJobs = [], texSwap = [], LOW = SIM ? 8 : 128;
+let texWk = null, texBusy = false;
+const swapIn = (k, a) => { const q = SURFTEX[k], n = Math.sqrt(a[0].length / 4); if (q) [q.map, q.normalMap, q.roughnessMap].forEach((t, i) => texSwap.push(() => { t.image = { data: a[i], width: n, height: n }; t.needsUpdate = true; })); };
+const nextTex = () => { if (texBusy || !texJobs.length) return; const k = texJobs.shift(); texBusy = true; if (texWk) texWk.postMessage({ k }); else setTimeout(() => { const g = genOf(k); swapIn(k, bakeRaw(Math.min(TS, 256), g[0], g[1])); texBusy = false; nextTex(); }, 200); };
+if (!SIM) try { texWk = new Worker(URL.createObjectURL(new Blob(["const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };\nlet RN, TS;\nconst vn = (u, v, fu, fv, s) => {\n  u *= fu; v *= fv; const x0 = Math.floor(u), y0 = Math.floor(v); let a = u - x0, b = v - y0; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);\n  const X0 = ((x0 % fu) + fu) % fu, X1 = (X0 + 1) % fu, Y0 = (((y0 % fv) + fv) % fv) * 257 + s * 1013, Y1 = (((y0 + 1) % fv + fv) % fv) * 257 + s * 1013;\n  const p = RN[(X0 + Y0) & 65535], q = RN[(X1 + Y0) & 65535], r = RN[(X0 + Y1) & 65535], t = RN[(X1 + Y1) & 65535];\n  return (p + (q - p) * a) * (1 - b) + (r + (t - r) * a) * b;\n};\nconst fbm = (u, v, f, s, o = 4) => { let q = 0, w = 0.5, n = 0; for (let k = 0; k < o; k++) { q += vn(u, v, f, f, s + k * 7) * w; n += w; w *= 0.5; f *= 2; } return q / n; };\nconst CELL = [0, 0, 0];\nconst cellN = (u, v, fu, fv, s) => {\n  u *= fu; v *= fv; const x0 = Math.floor(u), y0 = Math.floor(v); let d1 = 9, d2 = 9, id = 0;\n  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = ((x0 + i) % fu + fu) % fu, Y = ((y0 + j) % fv + fv) % fv, h = (X + Y * 257 + s * 1013) & 65535, dx = x0 + i + RN[h] * 0.8 + 0.1 - u, dy = y0 + j + RN[(h + 4099) & 65535] * 0.8 + 0.1 - v, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; id = RN[(h + 9001) & 65535]; } else if (d < d2) d2 = d; }\n  CELL[0] = Math.sqrt(d1); CELL[1] = Math.sqrt(d2); CELL[2] = id; return CELL;\n};\nfunction bakeRaw(n, bump, fn) {\n  const C = new Uint8Array(n * n * 4), Q = new Uint8Array(n * n * 4), G = new Uint8Array(n * n * 4), H = new Float32Array(n * n), o = [0, 0, 0, 0, 1];\n  for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k++) { fn((x + 0.5) / n, (y + 0.5) / n, o); const q = k * 4; C[q] = clamp(o[0], 0, 255); C[q + 1] = clamp(o[1], 0, 255); C[q + 2] = clamp(o[2], 0, 255); C[q + 3] = 255; H[k] = o[3]; G[q] = 255; G[q + 1] = clamp(o[4] * 255, 0, 255); G[q + 2] = 0; G[q + 3] = 255; }\n  const b = bump * n / 1024;\n  for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k++) { const dx = (H[y * n + (x + 1) % n] - H[y * n + (x + n - 1) % n]) * b, dy = (H[((y + 1) % n) * n + x] - H[((y + n - 1) % n) * n + x]) * b, l = 127 / Math.sqrt(dx * dx + dy * dy + 1), q = k * 4; Q[q] = 128 - dx * l; Q[q + 1] = 128 - dy * l; Q[q + 2] = 128 + l; Q[q + 3] = 255; }\n  return [C, Q, G];\n}\nconst band = (u, c, w) => { const d = (u - c) / w; return Math.exp(-d * d); };\nconst tyre = u => Math.min(1, band(u, 0.3, 0.055) + band(u, 0.42, 0.05) + band(u, 0.6, 0.05) + band(u, 0.72, 0.055));\nconst rgb = (o, r, g, b, m) => { o[0] = r * m; o[1] = g * m; o[2] = b * m; };\nconst SURFGEN = {\n  asfalt: [2, (u, v, o) => {\n    const f = vn(u, v, 256, 256, 1), g = vn(u, v, 128, 128, 2), L = fbm(u, v, 5, 3, 3), t = tyre(u), cr = Math.abs(fbm(u, v, 6, 31, 4) - 0.5), crack = 0, pt = L > 0.6 ? sstep(0.6, 0.63, L) : 0;\n    let m = 0.82 + f * 0.26 + g * 0.08 + (L - 0.5) * 0.32 - t * 0.16 - pt * 0.12 - crack * 0.5; rgb(o, 104, 103, 101, m); o[3] = f * 0.7 + g * 0.6 - crack * 1.4; o[4] = 0.88 - t * 0.12;\n    const wear = vn(u, v, 64, 64, 9) * 0.6 + f * 0.5, ln = Math.abs(u - 0.045) < 0.0085 || Math.abs(u - 0.955) < 0.0085, dash = Math.abs(u - 0.5) < 0.0085 && ((v * 3) % 1) < 0.55;\n    if ((ln || dash) && wear < 0.86) { const k = 1 - Math.max(0, wear - 0.6) * 1.6; if (dash) rgb(o, 226, 172, 52, k); else rgb(o, 222, 220, 212, k); o[4] = 0.55; o[3] += 0.3; }\n  }],\n  toprak: [4.5, (u, v, o) => {\n    const L = fbm(u, v, 4, 41, 4), f = vn(u, v, 200, 200, 42), g = fbm(u, v, 24, 43, 3), t = tyre(u + (vn(u, v, 1, 5, 44) - 0.5) * 0.03), c = cellN(u, v, 46, 60, 45), st = c[2] > 0.8 ? 1 - sstep(0.18, 0.3, c[0]) : 0;\n    const m = 0.62 + L * 0.42 + g * 0.28 + f * 0.12 - t * 0.17; rgb(o, 158, 112, 72, m); o[3] = g * 2.2 + f * 0.5 - t * 1.6 + L * 2; o[4] = 0.93;\n    if (st > 0) { const q = 0.75 + c[2] * 0.4; o[0] = lerp(o[0], 168 * q, st); o[1] = lerp(o[1], 150 * q, st); o[2] = lerp(o[2], 126 * q, st); o[3] += st * 1.1; }\n  }],\n  camur: [9, (u, v, o) => {\n    const L = fbm(u, v, 4, 51, 4), g = fbm(u, v, 20, 52, 4), t = tyre(u + (vn(u, v, 1, 4, 53) - 0.5) * 0.04), tr = t * (0.92 + 0.08 * Math.sin(v * 420)), h = L * 3 + g * 2.2 - tr * 2.2, wet = 1 - sstep(1.35, 2.0, h);\n    rgb(o, 98, 66, 40, 0.55 + g * 0.6 + L * 0.3 - wet * 0.42); o[3] = Math.max(h, 1.6) * 1.2; o[4] = lerp(0.72, 0.07, wet);\n  }],\n  tahta: [8, (u, v, o) => {\n    const P = 22, r = Math.floor(v * P), y = v * P - r, id = RN[(r * 91 + 7) & 65535], gr = vn(u, v, 6, 512, 61 + (r % 5)) * 0.5 + vn(u, v, 20, 256, 62) * 0.3 + fbm(u, v, 5, 63, 3) * 0.4, gap = Math.min(y, 1 - y) < 0.045 ? 1 : 0, ed = 1 - sstep(0.04, 0.12, Math.min(y, 1 - y));\n    const nail = [0.06, 0.5, 0.94].some(q => { const dx = (u - q) * 14, dy = (Math.abs(y - 0.5) - 0.28) * 18 / P; return dx * dx + dy * dy < 0.0011; });\n    rgb(o, 168 + id * 22, 124 + id * 10, 82, (0.52 + gr * 0.62) * (0.8 + id * 0.35) * (gap ? 0.16 : 1 - ed * 0.25)); if (nail) rgb(o, 70, 66, 62, 1); o[3] = gap ? -3 : gr * 0.9 - ed * 1.2; o[4] = 0.7 + gr * 0.2;\n  }],\n  tas: [10, (u, v, o) => {\n    const RW = 34, CL = 26, r = Math.floor(v * RW), uu = u * CL + (r % 2) * 0.5, cI = ((Math.floor(uu) % CL) + CL) % CL, id = RN[(cI + r * 257 + 777) & 65535], x = Math.abs(uu - Math.floor(uu) - 0.5) * 2, y = Math.abs(v * RW - r - 0.5) * 2, w = (vn(u, v, 128, 128, 71) - 0.5) * 0.16, e = Math.pow(Math.pow(x, 4) + Math.pow(y, 4), 0.25) + w, dm = 1 - sstep(0.68, 0.94, e), g = vn(u, v, 256, 256, 72), L = fbm(u, v, 5, 73, 3);\n    const k = (0.62 + id * 0.36 + g * 0.16 + (L - 0.5) * 0.3) * (0.52 + dm * 0.48); rgb(o, 148 + id * 14, 143 + id * 6, 134, k); if (dm < 0.35) { o[1] *= 1.05; } o[3] = dm * (2.6 - (x * x + y * y) * 0.7) + g * 0.4; o[4] = lerp(0.95, 0.6, dm);\n  }],\n  cakil: [5, (u, v, o) => {\n    const c = cellN(u, v, 110, 142, 81), e = c[1] - c[0], dm = sstep(0.02, 0.3, e), id = c[2], L = fbm(u, v, 5, 82, 3), t = tyre(u), w = RN[(id * 60000) & 65535], c2 = cellN(u, v, 190, 240, 83);\n    const k = (0.66 + id * 0.36) * (0.68 + dm * 0.32) * (0.82 + L * 0.3) - t * 0.06; rgb(o, 162 + w * 14, 152 + w * 4, 138 - w * 10, k); o[3] = dm * (1.5 + id * 0.9) + (c2[1] - c2[0]) * 0.4 - t * 0.4; o[4] = 0.86;\n  }],\n  buz: [4, (u, v, o) => {\n    const L = fbm(u, v, 4, 91, 4), g = fbm(u, v, 14, 92, 3), a = Math.abs(fbm(u, v, 5, 93, 4) - 0.5), b = Math.abs(fbm(u, v, 9, 97, 4) - 0.5), c = Math.max(a < 0.007 ? 1 - a / 0.007 : 0, b < 0.004 ? 0.7 : 0), fr = sstep(0.55, 0.72, g);\n    rgb(o, 122, 172, 200, 0.7 + L * 0.5); for (let k = 0; k < 3; k++) o[k] = lerp(o[k], 232, Math.max(c * 0.75, fr * 0.6)); o[3] = g * 0.8 - c * 1.2 + fr * 0.6; o[4] = lerp(0.08, 0.6, Math.max(fr, c));\n  }],\n  kar: [7, (u, v, o) => {\n    const L = fbm(u, v, 5, 101, 4), g = fbm(u, v, 40, 102, 3), t = tyre(u + (vn(u, v, 1, 5, 103) - 0.5) * 0.025), tr = t * (0.88 + 0.12 * Math.sign(Math.sin(v * 520 + Math.abs(u - 0.5) * 60)));\n    const m = 0.78 + L * 0.16 + g * 0.12 - t * 0.2; rgb(o, 196, 208, 226, m); o[3] = g * 1.4 + L * 1.6 - tr * 2.2; o[4] = 0.78 - t * 0.2;\n  }],\n  kum: [5, (u, v, o) => {\n    const L = fbm(u, v, 4, 111, 4), f = vn(u, v, 256, 256, 112), rp = 0.45 * Math.sin((v * 34 + (vn(u, v, 6, 6, 113) - 0.5) * 3) * 6.2832) * 0.5 + 0.5, t = tyre(u + (vn(u, v, 1, 4, 114) - 0.5) * 0.04);\n    const m = 0.72 + L * 0.3 + f * 0.14 + rp * 0.08 * (1 - t) - t * 0.13; rgb(o, 206, 160, 104, m); o[3] = rp * 1.3 * (1 - t) - t * 1.7 + f * 0.4 + L * 2; o[4] = 0.95;\n  }]\n};\nconst GRNGEN = {\n  meadow: [7, (u, v, o) => { const L = fbm(u, v, 4, 121, 4), a = vn(u, v, 256, 90, 122), b = vn(u, v, 90, 256, 123), c = fbm(u, v, 22, 124, 3), bl = a * b, dry = sstep(0.56, 0.75, L); const m = 0.42 + bl * 0.9 + c * 0.42; rgb(o, lerp(84, 118, dry), lerp(114, 116, dry), lerp(46, 58, dry), m); o[3] = bl * 3 + c * 1.5; o[4] = 0.96; }],\n  autumnGrass: [7, (u, v, o) => { const L = fbm(u, v, 4, 131, 4), a = vn(u, v, 256, 90, 132), b = vn(u, v, 90, 256, 133), c = fbm(u, v, 22, 134, 3), bl = a * b, cl = cellN(u, v, 60, 60, 135), lf = cl[2] > 0.72 ? 1 - sstep(0.16, 0.24, cl[0]) : 0; rgb(o, 138, 122, 62, 0.42 + bl * 0.85 + c * 0.42 + (L - 0.5) * 0.3); if (lf > 0) { o[0] = lerp(o[0], 186, lf); o[1] = lerp(o[1], 74 + cl[2] * 50, lf); o[2] = lerp(o[2], 34, lf); } o[3] = bl * 3 + c * 1.5 + lf; o[4] = 0.96; }],\n  snowGround: [5, (u, v, o) => { const L = fbm(u, v, 4, 141, 4), g = fbm(u, v, 30, 142, 3), s = RN[(Math.floor(u * TS) + Math.floor(v * TS) * 257) & 65535] > 0.995; rgb(o, 222, 229, 240, 0.84 + L * 0.14 + g * 0.08); if (s) rgb(o, 255, 255, 255, 1); o[3] = L * 5 + g * 1.4; o[4] = 0.72; }],\n  sand: [6, (u, v, o) => { const L = fbm(u, v, 4, 151, 4), f = vn(u, v, 256, 256, 152), rp = Math.sin((v * 26 + (fbm(u, v, 5, 153, 2) - 0.5) * 7) * 6.2832) * 0.5 + 0.5; rgb(o, 214, 162, 108, 0.7 + L * 0.3 + f * 0.13 + rp * 0.07); o[3] = rp * 1.6 + f * 0.5 + L * 3; o[4] = 0.96; }]\n};\n\nonmessage = e => { const d = e.data; if (d.RN) { RN = d.RN; TS = d.TS; return; } const q = d.k[0] === \"g\" && GRNGEN[d.k.slice(1)] || SURFGEN[d.k], a = bakeRaw(TS, q[0], q[1]); postMessage({ k: d.k, a }, a.map(x => x.buffer)); };"], { type: "text/javascript" }))); texWk.postMessage({ RN, TS }); texWk.onmessage = e => { swapIn(e.data.k, e.data.a); texBusy = false; nextTex(); }; texWk.onerror = () => { texWk = null; texBusy = false; Object.keys(SURFTEX).forEach(k => { if (SURFTEX[k].map.image.width <= LOW && !texJobs.includes(k)) texJobs.push(k); }); nextTex(); }; } catch (e) { texWk = null; }
+const texOf = k => { if (!SURFTEX[k]) { const g = genOf(k); SURFTEX[k] = bakeSurf(LOW, g[0], g[1]); if (!SIM) { texJobs.unshift(k); nextTex(); } } else { const i = texJobs.indexOf(k); if (i > 0) { texJobs.splice(i, 1); texJobs.unshift(k); } } return SURFTEX[k]; };
+const surfTex = k => texOf(k), groundOf = k => texOf("g" + k);
+let texGap = 0; const texTick = () => { if (texSwap.length && ++texGap >= 2) { texGap = 0; texSwap.shift()(); } };
+
 const WNOR = bakeSurf(SIM ? 8 : 256, 5, (u, v, o) => { o[3] = fbm(u, v, 5, 161, 4) * 9; o[4] = 0.1; }).normalMap;
 const FUR = bakeSurf(SIM ? 8 : 128, 26, (u, v, o) => { o[3] = vn(u, v, 40, 14, 171) + vn(u, v, 64, 30, 172) * 0.7; o[4] = 1; }).normalMap; FUR.repeat.set(9, 7);
 const SKYN = (() => { const n = SIM ? 8 : 256, d = new Uint8Array(n * n * 4); for (let y = 0, k = 0; y < n; y++) for (let x = 0; x < n; x++, k += 4) { d[k] = fbm(x / n, y / n, 6, 181, 5) * 255; d[k + 1] = fbm(x / n, y / n, 12, 191, 4) * 255; d[k + 3] = 255; } return dataTex(d, n); })();
@@ -955,7 +969,7 @@ void main(){ vec2 d = uvv - vec2(0.5, 0.52); float r = length(d * vec2(as, 1.0))
   let W0 = 4, H0 = 4;
   return {
     size(w, h) { W0 = Math.max(4, Math.floor(w)); H0 = Math.max(4, Math.floor(h)); main.setSize(W0, H0); lv.forEach((p, k) => p.forEach(t => t.setSize(Math.max(2, W0 >> (k + 2)), Math.max(2, H0 >> (k + 2))))); },
-    speed: 0, bloom: true, soft: false, lighten() { this.soft = true; main.samples = 2; main.dispose(); },
+    speed: 0, bloom: true, soft: false, warm() { this.render(); }, lighten() { this.soft = true; main.samples = 2; main.dispose(); },
     render() {
       const sh = renderer.shadowMap.autoUpdate; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(main); renderer.render(scene, camera); renderer.shadowMap.autoUpdate = false;
       let src = main; if (this.bloom) lv.forEach((p, k) => { const w = W0 >> (k + 2), h = H0 >> (k + 2); if (!k) { bright.uniforms.t.value = src.texture; bright.uniforms.px.value.set(1 / W0, 1 / H0); pass(bright, p[0]); } blur.uniforms.t.value = k ? src.texture : p[0].texture; blur.uniforms.d.value.set(1 / w, 0); pass(blur, p[1]); blur.uniforms.t.value = p[1].texture; blur.uniforms.d.value.set(0, 1 / h); pass(blur, p[0]); src = p[0]; });
@@ -1003,6 +1017,7 @@ function disposeWorld() {
   scene.remove(world.root);
   world.root.traverse(o => { if (o.geometry && !SHARED_GEO.has(o.geometry)) o.geometry.dispose(); });
 }
+const FORKS = [{"a":66,"len":90,"s":-1,"gain":-27.9,"alt":253.49,"Oc":30},{"a":480,"len":90,"s":-1,"gain":-17.52,"alt":215.16,"Oc":30},{"a":60,"len":90,"s":-1,"gain":-31.29,"alt":238.17,"Oc":30},{"a":66,"len":90,"s":-1,"gain":-27.79,"alt":222.1,"Oc":30},{"a":528,"len":90,"s":-1,"gain":-24.04,"alt":232.67,"Oc":26.268380865808},{"a":282,"len":90,"s":-1,"gain":-17.21,"alt":240.11,"Oc":30},{"a":288,"len":90,"s":1,"gain":-24.59,"alt":235.89,"Oc":24.124396083395453},{"a":276,"len":90,"s":1,"gain":-17.07,"alt":223.34,"Oc":30}];
 function buildWorld(ti) {
   disposeWorld();
   const T = TRACKS[ti], root = new THREE.Group(); scene.add(root);
@@ -1049,11 +1064,11 @@ function buildWorld(ti) {
         }
         if (!ok) continue;
         const gain = len * SEG - alt, score = mode === "in" ? gain : -Math.abs(gain);
-        if (!best || score > best.score) best = { a, len, s: sg, gain, alt, score, Of };
+        if (!best || score > best.score) best = { a, len, s: sg, gain, alt, score, Of, Oc };
       }
       return best;
     };
-    fork = tryFind("in") || tryFind("any");
+    const fk = FORKS && FORKS[ti]; if (fk) { const { len, Oc } = fk; fork = Object.assign({}, fk, { Of: k => { const t = Math.min(1, k / RAMP, (len - k) / RAMP); return Oc * t * t * (3 - 2 * t); } }); } else fork = tryFind("in") || tryFind("any");
     if (fork) { for (let k = 0; k <= fork.len; k++) forkO[wrap(fork.a + k)] = fork.Of(k); fork.slow = fork.gain > 20 ? 0.92 : 1; fork.longer = fork.gain < -10; mark(fork.a + fork.len / 2, fork.len / 2 + 30); }
   }
 
@@ -1115,10 +1130,10 @@ function buildWorld(ti) {
     if (th === "lake") for (let q = 0; q < 16 && lakes.length < 9; q++) { const i = Math.round(q / 16 * N), sg = -(inner[i] || 1), D = 46; for (const e of [sg, -sg]) { const x = pts[i].x + sides[i].x * e * D, z = pts[i].z + sides[i].z * e * D; if (inLake(x, z, 44) || !clearRoad(x, z, D - 6)) continue; planLake(x, z, 46); break; } }
   }
   {
-    const x0 = minX - 480, z0 = minZ - 480, x1 = maxX + 480, z1 = maxZ + 480, cell = 10, far = []; for (let i = 0; i < N; i += 9) far.push([pts[i].x, pts[i].z, HR[i]]);
+    const x0 = minX - 480, z0 = minZ - 480, x1 = maxX + 480, z1 = maxZ + 480, cell = 10; const FS = 18, FN = Math.ceil(N / FS), fX = new Float64Array(FN), fZ = new Float64Array(FN), fH = new Float64Array(FN); for (let i = 0; i < FN; i++) { fX[i] = pts[i * FS].x; fZ[i] = pts[i * FS].z; let a = 0; for (let k = -9; k < 9; k++) a += HR[wrap(i * FS + k)]; fH[i] = a / 18; }
     const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell), hs = new Float32Array((nx + 1) * (nz + 1));
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-      const x = x0 + i * cell, z = z0 + j * cell; let sw = 0, sh = 0; for (const f of far) { const dx = f[0] - x, dz = f[1] - z, q = dx * dx + dz * dz + 500, wq = 1 / (q * q); sw += wq; sh += wq * f[2]; }
+      const x = x0 + i * cell, z = z0 + j * cell; let sw = 0, sh = 0; for (let f = 0; f < FN; f++) { const dx = fX[f] - x, dz = fZ[f] - z, q = dx * dx + dz * dz + 500, wq = 1 / (q * q); sw += wq; sh += wq * fH[f]; }
       let bd = 1e9, bn = null; const near = drvHash(x, z, qa); for (const n of near) { const d = drivable[n], dd = (d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z); if (dd < bd) { bd = dd; bn = d; } } bd = Math.sqrt(bd);
       const roadH = d => d[2] + clamp((x - d[0]) * tans[d[3]].x + (z - d[1]) * tans[d[3]].z, -5, 5) * GR[d[3]];
       const edge = Math.min(i, j, nx - i, nz - j) * cell, ds = stream ? streamDist(x, z) : 1e9;
@@ -1794,7 +1809,7 @@ function startRace(ti) {
   for (const id of ["hudL", "hudR", "speedo", "map", "lights"]) $(id).hidden = false;
   $("pad").hidden = tiltOn();
   setLamps(0); syncSettings(); drawItemIcon(null);
-  firstCam = true; askWake(); goLandscape(); enableMotion(); audioInit();
+  firstCam = true;
   if (tiltOn()) setTimeout(() => { if (st.mode === "count") note("Sağ yarı gaz · Sol yarı fren"); }, 400);
   else if (!IS_TOUCH) setTimeout(() => { if (st.mode === "count") note("Boşluk ile eşya, X ile nitro kullan"); }, 400);
   mapPath = null; st.newLap = false; st.newRace = false; ghostSetup(); shine(scene);
@@ -2476,7 +2491,17 @@ $("nextChar").onclick = () => pickChar(1);
 document.querySelectorAll("#ctrlSeg button").forEach(b => b.onclick = () => { ctrl = b.dataset.c; tiltFailed = false; store.set("ciftlik-kontrol", ctrl); syncSettings(); });
 document.querySelectorAll("#sensSeg button").forEach(b => b.onclick = () => { sens = b.dataset.s; store.set("ciftlik-hassas", sens); syncSettings(); });
 $("invertChk").onchange = e => { invert = e.target.checked; store.set("ciftlik-ters", invert ? "1" : "0"); tilt.have = false; };
-function startCup(ci) { st.cup = true; st.cupNo = ci; st.cupTracks = CUPS[ci].tracks; st.cupIdx = 0; st.cupPts = CHARS.map(() => 0); startRace(st.cupTracks[0]); }
+let loading = false, loadF = 0;
+function warmUp() {
+  if (SIM) return; const l = []; scene.traverse(o => { if ((o.isMesh || o.isPoints || o.isLineSegments) && o.frustumCulled && o.visible) { l.push(o); o.frustumCulled = false; } });
+  for (const k of karts) poseKart(k, 0.001); firstCam = true; updateCamera(0.016); const f = player || karts[0]; if (f) followSun(f.x, f.gy, f.z); shared.sky.position.copy(camera.position); draw(); l.forEach(o => o.frustumCulled = true);
+}
+function withLoad(name, f) {
+  if (SIM) { f(); return; } loading = true; $("loadName").textContent = name; $("load").classList.remove("off");
+  setTimeout(() => { try { f(); warmUp(); } finally { loading = false; loadF = 3; last = performance.now(); } }, 50);
+}
+function goRace(ti) { askWake(); goLandscape(); enableMotion(); audioInit(); withLoad(TRACKS[ti].name, () => startRace(ti)); }
+function startCup(ci) { st.cup = true; st.cupNo = ci; st.cupTracks = CUPS[ci].tracks; st.cupIdx = 0; st.cupPts = CHARS.map(() => 0); goRace(st.cupTracks[0]); }
 $("cupBtn").onclick = () => startCup(0); $("cup2Btn").onclick = () => startCup(1);
 $("singleBtn").onclick = () => { $("menu").hidden = true; markTrack(); $("trackSel").hidden = false; };
 $("backMenu").onclick = () => { $("trackSel").hidden = true; $("menu").hidden = false; };
@@ -2490,9 +2515,9 @@ TRACKS.forEach((t, i) => {
 PAINTS.forEach((c, i) => { const b = document.createElement("button"); b.setAttribute("aria-label", "Boya " + (i + 1)); if (c !== null) b.style.background = "#" + c.toString(16).padStart(6, "0"); b.onclick = () => { paintI = i; store.set("ciftlik-boya", String(i)); reskin(); syncSettings(); }; $("paintSeg").appendChild(b); });
 document.querySelectorAll("#topSeg button").forEach(b => b.onclick = () => { topper = b.dataset.t; store.set("ciftlik-sus", topper); reskin(); syncSettings(); });
 document.querySelectorAll("#gfxSeg button").forEach(b => b.onclick = () => { if ((b.dataset.g === "yuksek") === HQ) return; store.set("ciftlik-goruntu", b.dataset.g); location.reload(); });
-$("goSingle").onclick = () => { st.cup = false; $("trackSel").hidden = true; startRace(selTrack); };
+$("goSingle").onclick = () => { st.cup = false; $("trackSel").hidden = true; goRace(selTrack); };
 $("pauseBtn").onclick = () => togglePause(); $("resumeBtn").onclick = () => togglePause();
-$("restartBtn").onclick = () => startRace(st.trackIdx); $("quitBtn").onclick = toMenu; $("resMenu").onclick = toMenu;
+$("restartBtn").onclick = () => goRace(st.trackIdx); $("quitBtn").onclick = toMenu; $("resMenu").onclick = toMenu;
 $("camBtn").onclick = () => { camMode = (camMode + 1) % 3; };
 $("fixBtn").onclick = () => { if (st.mode === "race") recover(); };
 
@@ -2500,7 +2525,7 @@ function toMenu() {
   st.mode = "menu"; st.pod = null; $("result").classList.remove("side");
   for (const id of ["hudL", "hudR", "speedo", "map", "lights", "result", "pause", "trackSel", "rotate", "warn"]) $(id).hidden = true;
   $("pad").hidden = true; $("menu").hidden = false; $("note").textContent = "";
-  startDemo(); syncSettings(); renderMenu(); menuCam.cut = true;
+  withLoad("Çiftlik Kupası", () => { startDemo(); syncSettings(); renderMenu(); menuCam.cut = true; });
 }
 function togglePause() {
   if (st.mode === "race" || st.mode === "count") { st.prevMode = st.mode; st.mode = "pause"; $("pause").hidden = false; releaseAll(); }
@@ -2528,11 +2553,11 @@ function endRace() {
       $("resSub").textContent = CUPS[st.cupNo].name + " bitti. Son sıralama:";
       const bestKey = "ciftlik-kupa-" + st.cupNo, prev = parseInt(store.get(bestKey) || "99", 10); if (myPlace < prev) store.set(bestKey, String(myPlace));
       startPodium(rows.slice(0, 3).map(r => r.i)); $("resNext").textContent = "KUPAYI TEKRARLA"; $("resNext").onclick = () => startCup(st.cupNo);
-    } else { $("resNext").textContent = "SONRAKİ YARIŞ"; $("resNext").onclick = () => { st.cupIdx++; startRace(st.cupTracks[st.cupIdx]); }; }
+    } else { $("resNext").textContent = "SONRAKİ YARIŞ"; $("resNext").onclick = () => { st.cupIdx++; goRace(st.cupTracks[st.cupIdx]); }; }
   } else {
     $("resSub").textContent = TRACKS[st.trackIdx].name + " · süre " + fmt(player.finished > st.time + 50 ? st.time : player.finished) + (st.newRace ? " · yeni rekor" : "") + (bestLap ? " · en iyi tur " + fmt(bestLap.t) : "");
     order.forEach((k, n) => { const tr = row([n + 1 + ".", k.ch.name + " (" + k.ch.kind + ")", k.finished > st.time + 50 ? "–" : fmt(k.finished)]); if (k.isPlayer) tr.className = "me"; });
-    $("resNext").textContent = "TEKRAR"; $("resNext").onclick = () => startRace(st.trackIdx);
+    $("resNext").textContent = "TEKRAR"; $("resNext").onclick = () => goRace(st.trackIdx);
   }
   $("result").hidden = false; $("lights").hidden = true;
 }
@@ -2753,6 +2778,7 @@ function animWorld(dt) {
 const needRotate = () => tiltOn() && view.clientHeight > view.clientWidth;
 let last = performance.now();
 function loop(now) {
+  if (loading) { last = now; loop.p = now; requestAnimationFrame(loop); return; }
   const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
   pollPad();
   const blocked = needRotate() && (st.mode === "count" || st.mode === "race");
@@ -2791,15 +2817,15 @@ function loop(now) {
   if (ft) followSun(ft.x, ft.gy, ft.z);
   if (POST) { const b = player && camMode !== 2 && (player.nosT > 0 || player.boostT > 0) ? 0.17 : 0, v = player ? clamp(Math.abs(player.speed) / 42, 0, 1) * 0.045 : 0; POST.speed += ((st.mode === "race" ? b + v : 0) - POST.speed) * Math.min(1, dt * 6); }
   perfTick(now - (loop.p || now)); loop.p = now;
-  shared.sky.position.copy(camera.position); draw();
+  if (loadF > 0 && --loadF === 0) $("load").classList.add("off");
+  texTick(); shared.sky.position.copy(camera.position); draw();
   requestAnimationFrame(loop);
 }
 resize();
 syncSound();
-startDemo();
-renderMenu();
+withLoad("Çiftlik Kupası", () => { startDemo(); renderMenu(); });
 requestAnimationFrame(loop);
-window.__ck = { makeKart, mergeStatic, buildWorld, scene, camera, setPR(v) { PR = v; resize(); }, get PR() { return PR; }, POST, renderer, endRace, startPodium, TRACKS, st, get karts() { return karts; }, get player() { return player; }, get world() { return world; }, keys, pad, startRace, startCup, toMenu, useItem, useNitro, satHit, hitKart, setChar: i => { charIdx = i; }, tilt, ITEMS, loop: t => loop(t), FX, skid };
+window.__ck = { makeKart, mergeStatic, buildWorld, scene, camera, setPR(v) { PR = v; resize(); }, get PR() { return PR; }, POST, renderer, endRace, startPodium, TRACKS, st, get karts() { return karts; }, get player() { return player; }, get world() { return world; }, goRace, get loading() { return loading; }, keys, pad, startRace, startCup, toMenu, useItem, useNitro, satHit, hitKart, setChar: i => { charIdx = i; }, tilt, ITEMS, loop: t => loop(t), FX, skid };
 })();
 </script>
 
