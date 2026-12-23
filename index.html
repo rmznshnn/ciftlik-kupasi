@@ -709,7 +709,7 @@ function makeTractor(color) {
 }
 function makeFarmhouse(snowy, tint) {
   const g = new THREE.Group(), wall = toon(tint || 0xffffff, { map: TEX.house }), trim = toon(0xfafafa), roofM = snowy ? toon(0xf6f9fd) : toon(0xffffff, { map: TEX.roofTile }), glass = snowy ? basic({ color: 0xffd98a }) : toon(0x9be7ff);
-  part(G1.box, wall, 12, 6, 9, 0, 3, 0, g);
+  part(G1.box, wall, 12, 6, 9, 0, 3, 0, g); part(G1.box, toon(0x8b857b), 12.6, 5, 15.4, 0, -2.45, 3, g);
   const rs = new THREE.Shape(); rs.moveTo(-6.6, 0); rs.lineTo(0, 4.2); rs.lineTo(6.6, 0); rs.lineTo(-6.6, 0);
   const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(rs, { depth: 10, bevelEnabled: false }), roofM); roof.position.set(0, 6, -5); g.add(roof);
   part(G1.box, toon(0x8d4b2a), 1.2, 3.5, 1.2, 3.5, 8.5, -1.5, g);
@@ -723,7 +723,7 @@ function makeFarmhouse(snowy, tint) {
 }
 function makeBarn(snowy) {
   const g = new THREE.Group(), red = toon(0xffffff, { map: TEX.barnWall }), front = toon(0xffffff, { map: TEX.barnFront });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(14, 8, 12), [red, red, red, red, front, red]); body.position.y = 4; g.add(body);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(14, 8, 12), [red, red, red, red, front, red]); body.position.y = 4; g.add(body); part(G1.box, toon(0x8b857b), 14.4, 6, 12.4, 0, -2.95, 0, g); part(G1.cyl, toon(0x8b857b), 2.7, 6, 2.7, 9.6, -2.95, -2, g);
   const rs = new THREE.Shape(); rs.moveTo(-7.6, 0); rs.lineTo(-4.6, 4); rs.lineTo(4.6, 4); rs.lineTo(7.6, 0); rs.lineTo(-7.6, 0);
   const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(rs, { depth: 12.8, bevelEnabled: false }), toon(snowy ? 0xf5f8fb : 0x5d4037)); roof.position.set(0, 8, -6.4); g.add(roof);
   const silo = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 13, 20), toon(0xcfd8dc)); silo.position.set(9.6, 6.5, -2); g.add(silo);
@@ -734,7 +734,7 @@ function makeBarn(snowy) {
 }
 function makeWindmill() {
   const g = new THREE.Group();
-  const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.6, 14, 12), toon(0xf2e6cf)); tower.position.y = 7; g.add(tower);
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.6, 14, 12), toon(0xf2e6cf)); tower.position.y = 7; g.add(tower); part(G1.cyl, toon(0xa79f92), 3.9, 5, 3.9, 0, -2.2, 0, g);
   for (let y = 3; y < 13; y += 4) part(G1.box, toon(0x5d3a1a), 1.0, 1.4, 0.2, 0, y, 2.9 - y * 0.1, g);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(3, 3.5, 12), toon(0x8d4b2a)); cap.position.y = 15.7; g.add(cap);
   const hub = new THREE.Group(); hub.position.set(0, 13, 2.6); g.add(hub);
@@ -756,7 +756,7 @@ function bake(g) {
 }
 function makeTownHouse(wood) {
   const g = new THREE.Group(), wm = toon(wood), hh = 8, tr = toon(0x6d4422), dk = toon(0x2b2118);
-  part(G1.box, wm, 9, hh, 7, 0, hh / 2, 0, g); part(G1.box, wm, 9.6, 2.4, 0.4, 0, hh + 1, 3.4, g); part(G1.box, tr, 10, 0.3, 0.6, 0, hh + 2.3, 3.4, g); part(G1.box, tr, 9.6, 0.3, 3, 0, 3.6, 4.9, g); part(G1.box, tr, 9.6, 0.25, 3, 0, 0.12, 4.9, g);
+  part(G1.box, wm, 9, hh, 7, 0, hh / 2, 0, g); part(G1.box, tr, 9.8, 5, 10, 0, -2.45, 1.4, g); part(G1.box, wm, 9.6, 2.4, 0.4, 0, hh + 1, 3.4, g); part(G1.box, tr, 10, 0.3, 0.6, 0, hh + 2.3, 3.4, g); part(G1.box, tr, 9.6, 0.3, 3, 0, 3.6, 4.9, g); part(G1.box, tr, 9.6, 0.25, 3, 0, 0.12, 4.9, g);
   for (const px of [-4.4, 0, 4.4]) part(G1.box, M.wood, 0.3, 3.6, 0.3, px, 1.8, 6.2, g);
   for (const px of [-2.6, 2.6]) { part(G1.box, dk, 1.6, 1.6, 0.1, px, 5.6, 3.52, g); part(G1.box, tr, 1.9, 0.2, 0.2, px, 4.7, 3.55, g); part(G1.box, dk, 1.5, 1.4, 0.1, px, 1.9, 3.52, g); }
   part(G1.box, toon(0x4e2f16), 1.6, 2.6, 0.1, 0, 1.3, 3.52, g);
@@ -784,14 +784,14 @@ const shared = { sky: null };
 
 
 const TRACKS = [
-  { name: "Büyük Çiftlik", raw: [[0,0],[180,-10],[300,40],[340,140],[280,220],[180,200],[120,250],[160,330],[60,380],[-80,340],[-140,240],[-100,150],[-160,80],[-100,10]], scale: 1.3, theme: "farm", sky: 0xa6d6f2, hills: true, stream: true, barnTunnel: true, corn: true, mud: true, base: "toprak", alt: "cakil", surf: [["asfalt", 0.94, 0.09], ["cakil", 0.13, 0.23], ["camur", 0.42, 0.51], ["tas", 0.74, 0.84]] },
-  { name: "Tarla Yolu", raw: [[0,0],[200,0],[260,40],[260,160],[200,200],[120,180],[60,220],[-40,200],[-80,120],[-60,40]], theme: "wheat", sky: 0x8fd0f5, base: "toprak", alt: "cakil", surf: [["asfalt", 0.93, 0.08], ["camur", 0.2, 0.29], ["tahta", 0.38, 0.45], ["cakil", 0.55, 0.67], ["camur", 0.77, 0.84]] },
-  { name: "Değirmen Tepesi", raw: [[0,0],[150,-20],[230,30],[225,115],[150,130],[110,175],[170,240],[70,290],[-60,250],[-95,150],[-45,70]], theme: "mill", sky: 0x9ad4f2, hills: true, base: "tas", alt: "toprak", surf: [["toprak", 0.1, 0.27], ["tahta", 0.35, 0.43], ["cakil", 0.54, 0.66], ["toprak", 0.75, 0.88]] },
-  { name: "Ayçiçeği Vadisi", raw: [[0,0],[180,-40],[300,20],[285,140],[165,165],[70,245],[-80,225],[-145,120],[-100,30]], theme: "sun", sky: 0xa7d8f5, base: "asfalt", alt: "toprak", surf: [["toprak", 0.12, 0.3], ["tas", 0.4, 0.49], ["cakil", 0.58, 0.68], ["toprak", 0.76, 0.89]] },
-  { name: "Göl Kenarı", raw: [[0,0],[120,-60],[240,-40],[305,60],[245,165],[125,140],[65,205],[-60,225],[-145,140],[-120,40]], theme: "lake", sky: 0xf6c99a, mud: true, base: "cakil", alt: "tahta", surf: [["tahta", 0.1, 0.25], ["kum", 0.33, 0.46], ["tahta", 0.55, 0.68], ["camur", 0.76, 0.86]] },
-  { name: "Elma Bahçesi", raw: [[0,0],[160,-30],[255,20],[235,95],[160,85],[115,135],[200,195],[150,265],[30,255],[-55,195],[-30,115],[-95,60],[-60,0]], theme: "orchard", sky: 0xf0dcc0, base: "toprak", alt: "tas", surf: [["tas", 0.94, 0.09], ["cakil", 0.18, 0.29], ["asfalt", 0.38, 0.52], ["camur", 0.62, 0.7], ["tahta", 0.8, 0.87]] },
-  { name: "Karlı Köy", raw: [[0,0],[220,0],[285,60],[220,125],[265,195],[180,255],[60,235],[0,170],[-85,205],[-145,120],[-90,40]], theme: "winter", sky: 0xd9e3ec, base: "kar", alt: "buz", surf: [["tas", 0.93, 0.09], ["buz", 0.2, 0.3], ["asfalt", 0.4, 0.54], ["buz", 0.62, 0.71], ["tahta", 0.8, 0.87]] },
-  { name: "Kanyon Kasabası", raw: [[0,0],[200,-20],[290,40],[260,140],[300,220],[200,280],[90,240],[20,290],[-90,250],[-120,150],[-70,70]], theme: "desert", sky: 0xf4dcb0, base: "kum", alt: "tas", surf: [["tahta", 0.94, 0.08], ["asfalt", 0.2, 0.36], ["cakil", 0.47, 0.58], ["tahta", 0.68, 0.75], ["tas", 0.81, 0.89]] }
+  { name: "Büyük Çiftlik", raw: [[0,0],[180,-10],[300,-60],[400,0],[380,110],[290,150],[330,230],[290,320],[190,310],[150,220],[80,190],[30,250],[90,340],[30,420],[-90,400],[-150,310],[-90,220],[-160,140],[-150,50],[-80,5]], scale: 1.12, el: [[0,3.7],[0.1,3.7],[0.22,24],[0.34,5.5],[0.46,-3.7],[0.58,16.6],[0.7,16.6],[0.84,-1.8],[0.94,3.7]], theme: "farm", sky: 0xa6d6f2, stream: true, barnTunnel: true, corn: true, mud: true, base: "toprak", alt: "cakil", surf: [["asfalt", 0.94, 0.09], ["cakil", 0.13, 0.23], ["camur", 0.42, 0.51], ["tas", 0.74, 0.84]] },
+  { name: "Tarla Yolu", raw: [[0,0],[260,0],[310,30],[310,95],[260,125],[130,125],[90,160],[130,195],[300,195],[345,230],[345,310],[300,345],[120,345],[60,290],[0,345],[-70,345],[-110,300],[-105,210],[-40,165],[-105,110],[-105,35],[-65,0]], scale: 1.05, el: [[0,0],[0.09,0],[0.17,12],[0.25,0],[0.34,15.4],[0.44,1.7],[0.56,18.9],[0.67,5.1],[0.77,15.4],[0.88,0]], theme: "wheat", sky: 0x8fd0f5, base: "toprak", alt: "cakil", surf: [["asfalt", 0.93, 0.08], ["camur", 0.2, 0.29], ["tahta", 0.38, 0.45], ["cakil", 0.55, 0.67], ["camur", 0.77, 0.84]] },
+  { name: "Değirmen Tepesi", raw: [[0,0],[180,-30],[300,10],[325,90],[240,130],[120,110],[70,165],[120,220],[250,205],[335,250],[310,335],[200,365],[90,310],[-10,355],[-105,310],[-95,220],[-30,170],[-95,110],[-85,30]], scale: 1.1, el: [[0,0],[0.08,0],[0.2,12.1],[0.35,28.8],[0.5,40.9],[0.6,37.9],[0.73,16.6],[0.83,19.7],[0.94,0]], theme: "mill", sky: 0x9ad4f2, base: "tas", alt: "toprak", surf: [["toprak", 0.1, 0.27], ["tahta", 0.35, 0.43], ["cakil", 0.54, 0.66], ["toprak", 0.75, 0.88]] },
+  { name: "Ayçiçeği Vadisi", raw: [[0,0],[150,-70],[290,-60],[350,20],[300,100],[190,90],[165,170],[270,230],[250,325],[140,345],[80,260],[0,250],[-40,335],[-150,325],[-190,230],[-110,160],[-175,90],[-130,10]], scale: 1.05, el: [[0,19.8],[0.07,19.8],[0.22,5],[0.38,-8.3],[0.5,0],[0.62,19.8],[0.72,8.3],[0.85,26.4],[0.95,19.8]], theme: "sun", sky: 0xa7d8f5, base: "asfalt", alt: "toprak", surf: [["toprak", 0.12, 0.3], ["tas", 0.4, 0.49], ["cakil", 0.58, 0.68], ["toprak", 0.76, 0.89]] },
+  { name: "Göl Kenarı", raw: [[0,0],[140,-50],[280,-30],[370,50],[380,170],[310,260],[200,285],[150,225],[210,150],[185,85],[100,90],[75,165],[90,250],[30,325],[-80,310],[-135,220],[-90,140],[-135,60],[-80,0]], scale: 1.12, el: [[0,5.9],[0.09,5.9],[0.2,19.8],[0.32,4],[0.45,15.8],[0.55,4],[0.68,5.9],[0.8,21.8],[0.92,5.9]], theme: "lake", sky: 0xf6c99a, mud: true, base: "cakil", alt: "tahta", surf: [["tahta", 0.1, 0.25], ["kum", 0.33, 0.46], ["tahta", 0.55, 0.68], ["camur", 0.76, 0.86]] },
+  { name: "Elma Bahçesi", raw: [[0,0],[120,0],[175,50],[165,150],[210,205],[258,150],[255,40],[305,-15],[375,30],[375,230],[320,295],[200,285],[140,335],[55,300],[70,205],[35,130],[-25,150],[-30,280],[-90,325],[-155,270],[-155,60],[-100,0]], scale: 1.05, el: [[0,7.1],[0.09,7.1],[0.2,23.2],[0.32,3.6],[0.45,24.9],[0.58,7.1],[0.7,26.8],[0.82,10.7],[0.93,7.1]], theme: "orchard", sky: 0xf0dcc0, base: "toprak", alt: "tas", surf: [["tas", 0.94, 0.09], ["cakil", 0.18, 0.29], ["asfalt", 0.38, 0.52], ["camur", 0.62, 0.7], ["tahta", 0.8, 0.87]] },
+  { name: "Karlı Köy", raw: [[0,0],[240,0],[305,45],[250,98],[90,95],[45,145],[95,195],[270,192],[335,245],[300,325],[180,335],[120,280],[30,275],[-20,335],[-120,325],[-165,230],[-100,160],[-155,80],[-100,10]], scale: 1.1, el: [[0,0],[0.09,0],[0.22,13.6],[0.36,30.4],[0.5,47],[0.59,45.5],[0.72,21.3],[0.81,22.8],[0.93,0]], theme: "winter", sky: 0xd9e3ec, base: "kar", alt: "buz", surf: [["tas", 0.93, 0.09], ["buz", 0.2, 0.3], ["asfalt", 0.4, 0.54], ["buz", 0.62, 0.71], ["tahta", 0.8, 0.87]] },
+  { name: "Kanyon Kasabası", raw: [[0,0],[200,0],[260,50],[330,30],[415,80],[405,170],[320,200],[290,275],[180,295],[135,220],[190,150],[140,85],[60,110],[25,190],[80,260],[40,335],[-70,335],[-115,240],[-70,160],[-135,90],[-90,10]], scale: 1.05, el: [[0,0],[0.08,0],[0.2,16.8],[0.3,17.9],[0.42,1.1],[0.52,-6.7],[0.63,6.7],[0.76,6.7],[0.87,16.8],[0.96,0]], theme: "desert", sky: 0xf4dcb0, base: "kum", alt: "tas", surf: [["tahta", 0.94, 0.08], ["asfalt", 0.2, 0.36], ["cakil", 0.47, 0.58], ["tahta", 0.68, 0.75], ["tas", 0.81, 0.89]] }
 ];
 const CUPS = [{ name: "Çiftlik Kupası", tracks: [0, 1, 2, 3] }, { name: "Mevsim Kupası", tracks: [4, 5, 6, 7] }];
 
@@ -866,12 +866,12 @@ function buildWorld(ti) {
     if (fork) { for (let k = 0; k <= fork.len; k++) forkO[wrap(fork.a + k)] = fork.Of(k); fork.slow = fork.gain > 20 ? 0.92 : 1; fork.longer = fork.gain < -10; mark(fork.a + fork.len / 2, fork.len / 2 + 30); }
   }
 
-  const Hbase = T.hills ? ((x, z) => 9 * Math.sin(x * 0.011 + 1.3) * Math.cos(z * 0.009 + 0.4) + 5 * Math.sin((x + z) * 0.006) + 3 * Math.cos(x * 0.02 - z * 0.017)) : (() => 0);
-  const HR = new Float32Array(N);
-  if (T.hills) {
-    let a = pts.map(p => Hbase(p.x, p.z));
-    for (let pass = 0; pass < 3; pass++) a = a.map((_, i) => { let s = 0; for (let k = -30; k <= 30; k++) s += a[wrap(i + k)]; return s / 61; });
-    a.forEach((v, i) => HR[i] = v);
+  const Hbase = (x, z) => 3 * Math.sin(x * 0.017 + 1.3) * Math.cos(z * 0.014 + 0.4) + 1.6 * Math.cos(x * 0.03 - z * 0.026);
+  const HR = new Float32Array(N), GR = new Float32Array(N);
+  {
+    let a = pts.map((_, i) => { const f = i / N; let q = T.el.findIndex(e => e[0] > f); if (q < 0) q = T.el.length; const A = T.el[q - 1], B = T.el[q] || [1, T.el[0][1]], t = (f - A[0]) / (B[0] - A[0]); return A[1] + (B[1] - A[1]) * t * t * (3 - 2 * t); });
+    for (let p = 0; p < 2; p++) a = a.map((_, i) => { let q = 0; for (let k = -9; k <= 9; k++) q += a[wrap(i + k)]; return q / 19; });
+    a.forEach((v, i) => HR[i] = v); for (let i = 0; i < N; i++) GR[i] = (HR[wrap(i + 3)] - HR[wrap(i - 3)]) / (6 * SEG);
   }
   const hAt = i => HR[wrap(i)];
 
@@ -900,22 +900,37 @@ function buildWorld(ti) {
   const streamDist = (x, z) => { if (!stream) return 1e9; let m = 1e9; for (const [sx, sz] of stream.pts) { const d = (sx - x) * (sx - x) + (sz - z) * (sz - z); if (d < m) m = d; } return Math.sqrt(m); };
 
   const drivable = [];
-  for (let i = 0; i < N; i += 2) drivable.push([pts[i].x, pts[i].z, HR[i]]);
-  if (fork) for (let k = 0; k <= fork.len; k += 3) { const i = wrap(fork.a + k), o = fork.s * forkO[i]; drivable.push([pts[i].x + sides[i].x * o, pts[i].z + sides[i].z * o, HR[i]]); }
+  for (let i = 0; i < N; i += 2) drivable.push([pts[i].x, pts[i].z, HR[i], i]);
+  if (fork) for (let k = 0; k <= fork.len; k += 3) { const i = wrap(fork.a + k), o = fork.s * forkO[i]; drivable.push([pts[i].x + sides[i].x * o, pts[i].z + sides[i].z * o, HR[i], i]); }
   let grid = null;
   const drvHash = mkHash(drivable, 45);
-  if (T.hills) {
-    const x0 = minX - 480, z0 = minZ - 480, x1 = maxX + 480, z1 = maxZ + 480, cell = 10;
+  const qc = [], lakes = [], inLake1 = (l, x, z, m) => { const dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz); if (d > l.max + m) return false; const f = ((Math.atan2(dz, dx) / (Math.PI * 2) + 1) % 1) * l.r.length, i0 = Math.floor(f) % l.r.length; return d < lerp(l.r[i0], l.r[(i0 + 1) % l.r.length], f - Math.floor(f)) + m; }, inLake = (x, z, m) => lakes.some(l => inLake1(l, x, z, m));
+  const clearRoad = (x, z, m) => { for (const n of drvHash(x, z, qc)) { const d = drivable[n]; if ((d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z) < m * m) return false; } return true; };
+
+  const planLake = (x, z, cap) => {
+    const n = 96, raw = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; let q = 2; while (q < cap && clearRoad(x + Math.cos(a) * (q + 1.5), z + Math.sin(a) * (q + 1.5), FENCE + 8) && streamDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 16 && !inLake(x + Math.cos(a) * q, z + Math.sin(a) * q, 15)) q += 1.5; raw.push(q); }
+    let r = raw.map((_, k) => Math.min(raw[(k + n - 1) % n], raw[k], raw[(k + 1) % n])); for (let p = 0; p < 6; p++) r = r.map((v, k) => Math.min(v, (r[(k + n - 1) % n] + v * 2 + r[(k + 1) % n]) / 4));
+    let lv = 1e9; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, px = x + Math.cos(a) * r[k], pz = z + Math.sin(a) * r[k]; for (const m of drvHash(px, pz, qc)) { const d = drivable[m]; if (Math.hypot(d[0] - px, d[1] - pz) < 36) lv = Math.min(lv, d[2]); } }
+    if (lv > 1e8) lv = HR[nearest(x, z).i]; lakes.push({ x, z, r, max: Math.max(...r), y: lv - 1.1 });
+  };
+  if (th === "lake" || winter || farm) {
+    const spots = []; for (let k = 0; k < 900; k++) { const x = rand(minX - 30, maxX + 30), z = rand(minZ - 30, maxZ + 30), d = nearest(x, z, 4).d; if (d > FENCE + 16 && d < 90 && clearRoad(x, z, FENCE + 15) && streamDist(x, z) > 30) spots.push({ x, z, d }); }
+    spots.sort((a, b) => b.d - a.d); if (spots.length) planLake(spots[0].x, spots[0].z, farm ? 22 : winter ? 34 : 110);
+    if (th === "lake") for (let q = 0; q < 16 && lakes.length < 9; q++) { const i = Math.round(q / 16 * N), sg = -(inner[i] || 1), D = 46; for (const e of [sg, -sg]) { const x = pts[i].x + sides[i].x * e * D, z = pts[i].z + sides[i].z * e * D; if (inLake(x, z, 44) || !clearRoad(x, z, D - 6)) continue; planLake(x, z, 46); break; } }
+  }
+  {
+    const x0 = minX - 480, z0 = minZ - 480, x1 = maxX + 480, z1 = maxZ + 480, cell = 10, far = []; for (let i = 0; i < N; i += 9) far.push([pts[i].x, pts[i].z, HR[i]]);
     const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell), hs = new Float32Array((nx + 1) * (nz + 1));
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-      const x = x0 + i * cell, z = z0 + j * cell;
-      let bd = 1e9, bh = 0; for (const n of drvHash(x, z, qa)) { const d = drivable[n]; const dd = (d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z); if (dd < bd) { bd = dd; bh = d[2]; } } bd = Math.sqrt(bd);
-      const edge = Math.min(i, j, nx - i, nz - j) * cell, fade = sstep(0, 160, edge);
-      let w = 1 - sstep(FENCE + 3, FENCE + 30, bd);
-      let h = lerp(-14, Hbase(x, z), fade);
-      if (stream) { const ds = streamDist(x, z); w *= 1 - Math.exp(-ds * ds / (2 * 9 * 9)); h -= 3.8 * Math.exp(-ds * ds / (2 * 6.5 * 6.5)); }
-      let v = lerp(h, bh, w), mh = 1e9; for (const n of drvHash(x, z, qb)) { const d = drivable[n]; if ((d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z) < 900 && d[2] < mh) mh = d[2]; }
-      if (mh < 1e9) v = Math.min(v, mh - 0.3);
+      const x = x0 + i * cell, z = z0 + j * cell; let sw = 0, sh = 0; for (const f of far) { const dx = f[0] - x, dz = f[1] - z, q = dx * dx + dz * dz + 500, wq = 1 / (q * q); sw += wq; sh += wq * f[2]; }
+      let bd = 1e9, bn = null; const near = drvHash(x, z, qa); for (const n of near) { const d = drivable[n], dd = (d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z); if (dd < bd) { bd = dd; bn = d; } } bd = Math.sqrt(bd);
+      const roadH = d => d[2] + clamp((x - d[0]) * tans[d[3]].x + (z - d[1]) * tans[d[3]].z, -5, 5) * GR[d[3]];
+      const edge = Math.min(i, j, nx - i, nz - j) * cell, ds = stream ? streamDist(x, z) : 1e9;
+      let h = lerp(-14, sh / sw + Hbase(x, z), sstep(0, 200, edge)), w = 1 - sstep(FENCE + 14, FENCE + 42, bd), v;
+      if (ds < 60) { h = lerp(HR[stream.ic] - 0.6, h, sstep(10, 55, ds)); w *= 1 - Math.exp(-ds * ds / 162); h -= 3.8 * Math.exp(-ds * ds / 84.5); }
+      v = bn ? lerp(h, roadH(bn) - 0.45, w) : h;
+      if (lakes.length) { const L = lakes.find(l => inLake1(l, x, z, -2)) || lakes.find(l => inLake1(l, x, z, 26)); if (L) v = inLake1(L, x, z, -2) ? L.y - 2.2 : Math.max(v, L.y + 0.35); }
+      for (const n of near) { const d = drivable[n], q = (d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z), dj = Math.abs(d[3] - bn[3]); if (q < 441 || (q < 784 && Math.min(dj, N - dj) > 30)) v = Math.min(v, roadH(d) - 0.35 + (Math.min(dj, N - dj) > 30 ? 0 : Math.max(0, Math.sqrt(q) - bd) * 0.14)); }
       hs[j * (nx + 1) + i] = v;
     }
     grid = { x0, z0, cell, nx, nz, hs };
@@ -924,26 +939,26 @@ function buildWorld(ti) {
     if (!grid) return 0;
     const fx = clamp((x - grid.x0) / grid.cell, 0, grid.nx - 0.001), fz = clamp((z - grid.z0) / grid.cell, 0, grid.nz - 0.001), i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j, W1 = grid.nx + 1;
     const a = grid.hs[j * W1 + i], b = grid.hs[j * W1 + i + 1], c = grid.hs[(j + 1) * W1 + i], d = grid.hs[(j + 1) * W1 + i + 1];
-    return lerp(lerp(a, b, tx), lerp(c, d, tx), tz);
+    return tx + tz <= 1 ? a + tx * (b - a) + tz * (c - a) : d + (1 - tx) * (c - d) + (1 - tz) * (b - d);
   };
 
-  const groundTex = farm ? TEX.meadow : desert ? TEX.sand : winter ? TEX.snowGround : autumn ? TEX.autumnGrass : TEX.grass;
+  const groundTex = farm ? TEX.meadow : desert ? TEX.sand : winter ? TEX.snowGround : autumn ? TEX.autumnGrass : TEX.meadow;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), lam({ map: groundTex })); ground.rotation.x = -Math.PI / 2; ground.position.y = grid ? -14.5 : 0; ground.userData.flat = true; root.add(ground);
   if (grid) {
     const geo = new THREE.PlaneGeometry(grid.nx * grid.cell, grid.nz * grid.cell, grid.nx, grid.nz); geo.rotateX(-Math.PI / 2);
     const pa = geo.attributes.position, uv = geo.attributes.uv;
     for (let k = 0; k < pa.count; k++) { const x = pa.getX(k) + grid.x0 + grid.nx * grid.cell / 2, z = pa.getZ(k) + grid.z0 + grid.nz * grid.cell / 2; pa.setX(k, x); pa.setZ(k, z); pa.setY(k, gh(x, z)); uv.setXY(k, x / 25, z / 25); }
     geo.computeVertexNormals();
-    const tex = TEX.meadow.clone(); tex.needsUpdate = true; tex.repeat.set(1, 1);
+    const tex = groundTex.clone(); tex.needsUpdate = true; tex.repeat.set(1, 1);
     const tm = new THREE.Mesh(geo, lam({ map: tex })); tm.userData.flat = true; root.add(tm);
   }
 
   const DS = THREE.DoubleSide;
   function ribbon(a, b, ya, yb, vScale, mat, from = 0, to = N) {
-    const pos = [], uvs = [], idx = [];
-    for (let i = from, k = 0; i <= to; i++, k++) { const ii = wrap(i), p = pts[ii], s = sides[ii], v = i * SEG / vScale, A = typeof a === "function" ? a(ii) : a, B = typeof b === "function" ? b(ii) : b, hy = HR[ii]; pos.push(p.x + s.x * A, ya + hy, p.z + s.z * A, p.x + s.x * B, yb + hy, p.z + s.z * B); uvs.push(0, v, 1, v); if (i < to) { const q = k * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
+    const pos = [], uvs = [], idx = [], fA = typeof a === "function" ? a : () => a, fB = typeof b === "function" ? b : () => b; let wd = 0; for (let i = from; i <= to; i++) wd = Math.max(wd, Math.abs(fB(wrap(i)) - fA(wrap(i)))); const C = Math.max(1, Math.ceil(wd / 3.6)), R1 = C + 1;
+    for (let i = from, k = 0; i <= to; i++, k++) { const ii = wrap(i), p = pts[ii], s = sides[ii], v = i * SEG / vScale, A = fA(ii), B = fB(ii), hy = HR[ii]; for (let c = 0; c <= C; c++) { const t = c / C, o = A + (B - A) * t; pos.push(p.x + s.x * o, ya + (yb - ya) * t + hy, p.z + s.z * o); uvs.push(t, v); if (i < to && c < C) { const q = k * R1 + c; idx.push(q, q + 1, q + R1, q + 1, q + R1 + 1, q + R1); } } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, mat); root.add(m); return m;
+    const m = new THREE.Mesh(geo, mat); m.userData.cols = R1; root.add(m); return m;
   }
   const place = (obj, i, off, y = 0) => { const ii = wrap(i); obj.position.set(pts[ii].x + sides[ii].x * off, y + HR[ii], pts[ii].z + sides[ii].z * off); obj.rotation.y = Math.atan2(tans[ii].x, tans[ii].z); root.add(obj); return obj; };
   const inRange = (i, r) => r && ((i - r.a + N) % N) <= (r.b - r.a);
@@ -959,7 +974,7 @@ function buildWorld(ti) {
     let a = Math.round(f0 * N), b = Math.round(f1 * N); if (b < a) b += N;
     if (key === "buz") { let best = 1e9, bs = 0; for (let sh = -54; sh <= 54; sh += 3) { let m = 0; for (let k = a; k <= b; k++) m += kArr[wrap(k + sh)] ** 2; if (m < best) { best = m; bs = sh; } } a += bs; b += bs; }
     const m = ribbon(-W / 2, W / 2, 0.07, 0.07, 18, surfMat(key, { transparent: true, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), a, b), n = b - a, col = [];
-    for (let k = 0; k <= n; k++) { const al = Math.min(1, k / 3, (n - k) / 3); col.push(1, 1, 1, al, 1, 1, 1, al); }
+    for (let k = 0; k <= n; k++) { const al = Math.min(1, k / 3, (n - k) / 3); for (let c = 0; c < m.userData.cols; c++) col.push(1, 1, 1, al); }
     m.geometry.setAttribute("color", new THREE.Float32BufferAttribute(col, 4)); m.renderOrder = -1; m.userData.flat = true;
     for (let k = a + 1; k < b; k++) SF[wrap(k)] = key;
     sections.push({ key, a, b });
@@ -969,7 +984,7 @@ function buildWorld(ti) {
   ribbon(W / 2, W / 2 + 2.5, 0.05, 0.05, 4, lam({ map: vergeTex, side: DS, transparent: true })).userData.flat = true;
   ribbon(-W / 2, -W / 2 - 2.5, 0.05, 0.05, 4, lam({ map: vergeTex, side: DS, transparent: true })).userData.flat = true;
   if (!grid) ribbon(-FENCE - 1, FENCE + 1, 0.02, 0.02, 1, lam({ color: winter ? 0xeef3f8 : desert ? 0xe2b176 : autumn ? 0xa9a54a : 0x6fa844, side: DS })).userData.flat = true;
-  const grassMat = grid ? (() => { const t = TEX.meadow.clone(); t.needsUpdate = true; t.repeat.set(1.3, 1); return lam({ map: t, side: DS }); })() : null;
+  const grassMat = grid ? (() => { const t = groundTex.clone(); t.needsUpdate = true; t.repeat.set(1.3, 1); return lam({ map: t, side: DS }); })() : null;
   const skirts = [], qs = [];
   const skirtClear = (i, off) => { const x = pts[i].x + sides[i].x * off, z = pts[i].z + sides[i].z * off; for (const n of drvHash(x, z, qs)) { const d = drivable[n]; if ((d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z) < 121) return false; } return true; };
   const skirt = (offFn, a, b, y0) => { let s0 = -1; for (let i = a; i <= b + 1; i++) { const ii = wrap(i), ok = i <= b && skirtClear(ii, offFn(ii)); if (ok && s0 < 0) s0 = i; if (!ok && s0 >= 0) { if (i - 1 > s0) { ribbon(offFn, offFn, -3.5, y0, 25, grassMat, s0, i - 1).userData.flat = true; skirts.push({ off: offFn, a: s0, b: i - 1 }); } s0 = -1; } } };
@@ -978,12 +993,12 @@ function buildWorld(ti) {
     let a0 = -1;
     for (let i = 0; i <= N; i++) { const ok = i < N && !(bridgeR && ((i - bridgeR.a + N + 3) % N) <= (bridgeR.b - bridgeR.a) + 6) && !nearFork(i); if (ok && a0 < 0) a0 = i; if (!ok && a0 >= 0) { skirt(() => sg * (FENCE + 4), a0, i, 0.02); a0 = -1; } }
   }
-  if (grid) { let a0 = -1; for (let i = 0; i <= N; i++) { const ok = i < N && !(bridgeR && ((i - bridgeR.a + N + 3) % N) <= (bridgeR.b - bridgeR.a) + 6); if (ok && a0 < 0) a0 = i; if (!ok && a0 >= 0) { ribbon(-FENCE - 4, FENCE + 4, 0.02, 0.02, 25, grassMat, a0, i).userData.flat = true; a0 = -1; } } }
+  if (grid) { let a0 = -1; for (let i = 0; i <= N; i++) { const ok = i < N && !(bridgeR && ((i - bridgeR.a + N + 3) % N) <= (bridgeR.b - bridgeR.a) + 6); if (ok && a0 < 0) a0 = i; if (!ok && a0 >= 0) { for (const sg of [-1, 1]) { const m = ribbon(i2 => sg * (W / 2 - 0.4), i2 => sg * (fork && sg === fork.s && forkO[i2] > 0 ? clamp(forkO[i2] - W / 2, W / 2 - 0.3, FENCE + 4) : FENCE + 4), 0, 0, 25, grassMat, a0, i); m.userData.flat = m.userData.grass = true; } a0 = -1; } } }
   {
     const curbTex = canvasTex(16, 32, (g, w, hh) => { g.fillStyle = "#d84315"; g.fillRect(0, 0, w, hh / 2); g.fillStyle = "#fff8e1"; g.fillRect(0, hh / 2, w, hh / 2); });
     const curbMat = lam({ map: curbTex, side: DS });
     let st0 = -1;
-    for (let i = 0; i <= N; i++) { const hot = i < N && kArr[i] > 1 / 42; if (hot && st0 < 0) st0 = i; if (!hot && st0 >= 0) { if (i - st0 > 6) { const sg = inner[wrap(st0 + Math.floor((i - st0) / 2))] || 1; ribbon(sg * (W / 2 - 0.3), sg * (W / 2 + 1.1), 0.085, 0.085, 3, curbMat, st0, i).userData.flat = true; } st0 = -1; } }
+    for (let i = 0; i <= N; i++) { const hot = i < N && kArr[i] > 1 / 42; if (hot && st0 < 0) st0 = i; if (!hot && st0 >= 0) { if (i - st0 > 6) { const sg = inner[wrap(st0 + Math.floor((i - st0) / 2))] || 1; ribbon(sg * (W / 2 - 0.3), sg * (W / 2 + 1.1), 0.12, 0.12, 3, curbMat, st0, i).userData.flat = true; } st0 = -1; } }
   }
 
   const fs0 = fork ? fork.s : 1;
@@ -1008,7 +1023,7 @@ function buildWorld(ti) {
     ribbon(i => fs0 * (forkO[i] - W / 2), i => fs0 * (forkO[i] + W / 2), 0.065, 0.065, 18, surfMat(T.alt), fa, fb).userData.flat = true;
     ribbon(i => fs0 * (forkO[i] + W / 2), i => fs0 * (forkO[i] + W / 2 + 2.5), 0.055, 0.055, 4, lam({ map: vergeTex, side: DS, transparent: true }), fa, fb).userData.flat = true;
     if (grid) skirt(i => fs0 * (forkO[i] + FENCE + 4), fa, fb, 0.025);
-    ribbon(i => fs0 * (forkO[i] - FENCE), i => fs0 * (forkO[i] + FENCE + 4), 0.025, 0.025, grid ? 25 : 1, grid ? grassMat : lam({ color: winter ? 0xeef3f8 : desert ? 0xe2b176 : autumn ? 0xa9a54a : 0x6fa844, side: DS }), fa, fb).userData.flat = true;
+    for (const [A, B] of [[i => fs0 * Math.max(W / 2 - 0.4, forkO[i] - FENCE), i => fs0 * Math.max(W / 2 - 0.4, forkO[i] - W / 2 + 0.4)], [i => fs0 * (forkO[i] + W / 2 - 0.4), i => fs0 * (forkO[i] + FENCE + 4)]]) { const m = ribbon(A, B, 0.005, 0.005, 25, grassMat, fa, fb); m.userData.flat = m.userData.grass = true; }
     for (const [a0, b0] of runs(island)) {
       for (let i = a0 + 2; i < b0 - 1; i += 7) { const ii = wrap(i), o = fs0 * forkO[ii] / 2; const x = pts[ii].x + sides[ii].x * o, z = pts[ii].z + sides[ii].z * o, y = HR[ii]; const tr = new THREE.Mesh(new THREE.IcosahedronGeometry(2, 1), toon(winter ? 0xe4edf6 : autumn ? 0xd2762a : desert ? 0x9a9a4c : 0x5aa83b)); tr.position.set(x, y + 3.3, z); root.add(tr); const tk = new THREE.Mesh(G1.cyl, M.trunk); tk.scale.set(0.3, 2.4, 0.3); tk.position.set(x, y + 1.2, z); root.add(tk); }
       for (const i of [a0, b0 - 1]) { const ii = wrap(i), o = fs0 * forkO[ii] / 2; const bale = new THREE.Mesh(G1.cyl, [M.hay, M.hayEnd, M.hayEnd]); bale.scale.set(0.9, 1.5, 0.9); bale.rotation.z = Math.PI / 2; bale.rotation.y = Math.atan2(tans[ii].x, tans[ii].z) + Math.PI / 2; bale.position.set(pts[ii].x + sides[ii].x * o, HR[ii] + 0.9, pts[ii].z + sides[ii].z * o); root.add(bale); }
@@ -1056,45 +1071,37 @@ function buildWorld(ti) {
     for (let i = a0 + 2; i < b0; i += 6) for (const sg of [-1, 1]) { const bale = place(new THREE.Mesh(G1.box, M.hay), i, sg * (W / 2 + 0.6), 0.45); bale.scale.set(0.9, 0.9, 1.5); }
   }
 
+  const drape = (x, z, w, d, rot, mat, lift) => { const g = new THREE.PlaneGeometry(w, d, Math.ceil(w / 3), Math.ceil(d / 3)); g.rotateX(-Math.PI / 2); g.rotateY(rot); const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const px = p.getX(k) + x, pz = p.getZ(k) + z; p.setXYZ(k, px, gh(px, pz) + lift, pz); } g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.userData.flat = true; root.add(m); return m; };
+  const lay = (m, i) => { m.rotation.order = "YXZ"; m.rotation.x = -Math.PI / 2 - Math.atan(GR[wrap(i)]); return m; };
   const occupied = [];
   if (fork) for (let k = 0; k <= fork.len; k += 3) { const i = wrap(fork.a + k), o = fs0 * forkO[i]; occupied.push([pts[i].x + sides[i].x * o, pts[i].z + sides[i].z * o, FENCE + 3]); }
   if (stream) for (let k = 0; k < stream.pts.length; k += 2) occupied.push([stream.pts[k][0], stream.pts[k][1], 7]);
-  const lakes = [], inLake = (x, z, m) => lakes.some(l => { const dx = x - l.x, dz = z - l.z, d = Math.hypot(dx, dz); if (d > l.max + m) return false; const f = ((Math.atan2(dz, dx) / (Math.PI * 2) + 1) % 1) * l.r.length, i0 = Math.floor(f) % l.r.length; return d < lerp(l.r[i0], l.r[(i0 + 1) % l.r.length], f - Math.floor(f)) + m; });
-  const clearRoad = (x, z, m) => { for (const n of drvHash(x, z, qs)) { const d = drivable[n]; if ((d[0] - x) * (d[0] - x) + (d[1] - z) * (d[1] - z) < m * m) return false; } return true; };
   const freeAt = (x, z, r) => nearest(x, z, 4).d > FENCE + 4 + r && !inLake(x, z, r + 2) && !occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
-  const findSpot = (r, tries = 300, near = false) => { for (let k = 0; k < tries; k++) { const x = near ? rand(minX - 60, maxX + 60) : rand(minX - 220, maxX + 220), z = near ? rand(minZ - 60, maxZ + 60) : rand(minZ - 220, maxZ + 220); if (freeAt(x, z, r)) { occupied.push([x, z, r]); return [x, z]; } } return null; };
+  const findSpot = (r, tries = 300, near = false) => { for (let k = 0; k < tries; k++) { const x = near ? rand(minX - 60, maxX + 60) : rand(minX - 220, maxX + 220), z = near ? rand(minZ - 60, maxZ + 60) : rand(minZ - 220, maxZ + 220); if (freeAt(x, z, r)) { if (k < tries * 0.7) { const q = Math.min(r, 12), a = [gh(x - q, z), gh(x + q, z), gh(x, z - q), gh(x, z + q)]; if (Math.max(...a) - Math.min(...a) > q * 0.22) continue; } occupied.push([x, z, r]); return [x, z]; } } return null; };
   const addAt = (obj, x, z, faceCenter = true) => { obj.position.set(x, gh(x, z), z); if (faceCenter) obj.rotation.y = Math.atan2(cx - x, cz - z); root.add(obj); return obj; };
 
-  const line = place(new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), lam({ map: TEX.check })), START, 0, 0.1); line.rotation.order = "YXZ"; line.rotation.x = -Math.PI / 2;
+  const line = place(new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), lam({ map: TEX.check })), START, 0, 0.1); lay(line, START);
   const gantry = place(new THREE.Group(), START, 0);
   for (const s of [-1, 1]) { part(G1.box, M.wood, 0.6, 6.4, 0.6, s * (W / 2 + 1.2), 3.2, 0, gantry); const b = new THREE.Mesh(G1.cyl, [M.hay, M.hayEnd, M.hayEnd]); b.scale.set(0.9, 1.6, 0.9); b.rotation.z = Math.PI / 2; b.position.set(s * (W / 2 + 2.6), 0.9, 0.6); gantry.add(b); }
   const bannerMat = toon(0xffffff, { map: textTex(T.name.toLocaleUpperCase("tr"), 512, 80, "#c0392b", "#fffaf0", 54) });
   const beam = new THREE.Mesh(new THREE.BoxGeometry(W + 3, 1.5, 0.35), [M.wood, M.wood, M.wood, M.wood, bannerMat, bannerMat]); beam.position.y = 5.8; gantry.add(beam);
   for (const s of [-1, 1]) { const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), toon(s < 0 ? 0xffd54f : 0x43a047, { side: DS })); fl.position.set(s * (W / 2 + 1.9), 6.6, 0); gantry.add(fl); }
 
-  const makeLake = (x, z, cap, ice) => {
-    const n = 96, raw = []; let r = [];
-    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; let q = 2; while (q < cap && clearRoad(x + Math.cos(a) * (q + 1.5), z + Math.sin(a) * (q + 1.5), FENCE + 3.2)) q += 1.5; raw.push(q); }
-    r = raw.map((_, k) => Math.min(raw[(k + n - 1) % n], raw[k], raw[(k + 1) % n])); for (let p = 0; p < 6; p++) r = r.map((v, k) => Math.min(v, (r[(k + n - 1) % n] + v * 2 + r[(k + 1) % n]) / 4));
-    const max = Math.max(...r), L = { x, z, r, max }; lakes.push(L);
-    const fan = (ex, y, mat) => { const pos = [x, y, z], uv = [x / 14, z / 14], idx = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, px = x + Math.cos(a) * (r[k] + ex), pz = z + Math.sin(a) * (r[k] + ex); pos.push(px, y, pz); uv.push(px / 14, pz / 14); idx.push(0, 1 + (k + 1) % n, 1 + k); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.userData.flat = true; root.add(m); return m; };
-    fan(2.6, 0.07, lam({ color: ice ? 0xf7fbff : 0xdcc48c }));
+  const drawLake = (L, ice) => {
+    const n = L.r.length, pos = [L.x, L.y, L.z], uv = [L.x / 14, L.z / 14], idx = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, px = L.x + Math.cos(a) * (L.r[k] + 6), pz = L.z + Math.sin(a) * (L.r[k] + 6); pos.push(px, L.y, pz); uv.push(px / 14, pz / 14); idx.push(0, 1 + (k + 1) % n, 1 + k); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const tex = (ice ? TEX.buz : TEX.water).clone(); tex.needsUpdate = true; tex.repeat.set(1, 1);
-    fan(0, 0.13, new THREE.MeshPhongMaterial({ map: tex, color: ice ? 0xffffff : 0xa8dcf5, shininess: 90, specular: ice ? 0x88aabb : 0xffffff })); if (!ice) anim.water.push({ tex, sx: 0.015, sy: 0.01 });
-    return L;
+    const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ map: tex, color: ice ? 0xb9d9ea : 0xa8dcf5, shininess: 90, specular: ice ? 0x557788 : 0xffffff })); m.userData.flat = true; root.add(m); if (!ice) anim.water.push({ tex, sx: 0.015, sy: 0.01 });
   };
   const lakeAt = (L, k, d) => { const a = k / L.r.length * Math.PI * 2, q = L.r[k % L.r.length] + d; return [L.x + Math.cos(a) * q, L.z + Math.sin(a) * q, a]; };
-  if (th === "lake" || winter) {
-    const spots = []; for (let k = 0; k < 700; k++) { const x = rand(minX, maxX), z = rand(minZ, maxZ), d = nearest(x, z, 4).d; if (d > FENCE + 18 && clearRoad(x, z, FENCE + 14)) spots.push({ x, z, d }); }
-    spots.sort((a, b) => b.d - a.d); if (spots.length) makeLake(spots[0].x, spots[0].z, winter ? 34 : 130, winter);
-    if (th === "lake") for (let q = 0; q < 14 && lakes.length < 8; q++) { const i = Math.round(q / 14 * N), sg = -(inner[i] || 1), D = 46; for (const e of [sg, -sg]) { const x = pts[i].x + sides[i].x * e * D, z = pts[i].z + sides[i].z * e * D; if (inLake(x, z, 50) || !clearRoad(x, z, D - 4)) continue; makeLake(x, z, 48, false); break; } }
-    for (const L of lakes) {
+  if (lakes.length) {
+    for (const L of lakes) { drawLake(L, winter);
       const n = L.r.length;
       if (!winter) {
-        for (let k = 0; k < (IS_TOUCH ? 8 : 16); k++) { const [x, z] = lakeAt(L, Math.floor(rand(0, n)), rand(-1.2, 0.6)); const reed = new THREE.Mesh(G1.cyl, M.leaf); reed.scale.set(0.09, rand(1.2, 2.4), 0.09); reed.position.set(x, 0.8, z); root.add(reed); }
-        for (let q = 0; q < 2; q++) { const k = Math.floor((q + rand(0.1, 0.9)) * n / 2) % n; if (L.r[k] < 16) continue; const [x, z, a] = lakeAt(L, k, -4), dk = new THREE.Group(); part(G1.box, M.planks, 2.6, 0.22, 11, 0, 0.75, 0, dk); for (const px of [-1.2, 1.2]) for (const pz of [-5, 0, 5]) part(G1.box, M.wood, 0.28, 1.9, 0.28, px, 0.6, pz, dk); dk.position.set(x, 0, z); dk.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); root.add(dk); const b = makeBoat(pick([0xc62828, 0x1565c0, 0xf9a825])); const [bx, bz] = lakeAt(L, (k + 3) % n, -9); b.position.set(bx, 0.15, bz); b.rotation.y = rand(0, 6); root.add(b); anim.boats.push({ g: b, ph: rand(0, 6) }); }
-        for (let q = 0; q < 1; q++) { const b = makeBoat(0xfafafa), m = Math.min(...L.r) * 0.5, a = rand(0, 7); part(G1.cyl, M.wood, 0.08, 6, 0.08, 0, 3.6, 0.2, b); const sg = new THREE.Shape(); sg.moveTo(0, 0); sg.lineTo(2.6, 0); sg.lineTo(0, 5); sg.lineTo(0, 0); const sail = new THREE.Mesh(new THREE.ShapeGeometry(sg), toon(lakes.indexOf(L) % 2 ? 0xff8a65 : 0xfff8e1, { side: DS })); sail.position.set(0, 1.3, 0.1); sail.rotation.y = Math.PI / 2; b.add(sail); b.position.set(L.x + Math.cos(a) * m, 0.15, L.z + Math.sin(a) * m); b.rotation.y = rand(0, 6); root.add(b); anim.boats.push({ g: b, ph: rand(0, 6) }); }
-        for (let k = 0; k < 2; k++) { const d = makeCritter("chicken"), m = Math.min(...L.r); d.body.children.forEach(c => { if (c.material === M.beak) c.material = toon(0xff9800); }); d.legs.forEach(l => l.visible = false); d.g.scale.setScalar(0.9); root.add(d.g); anim.ducks.push({ c: d, cx: L.x, cz: L.z, r: rand(m * 0.3, m * 0.9), a: rand(0, 7), sp: rand(0.08, 0.2) * (Math.random() < 0.5 ? -1 : 1), y: -0.12 }); }
+        for (let k = 0; k < (IS_TOUCH ? 8 : 16); k++) { const [x, z] = lakeAt(L, Math.floor(rand(0, n)), rand(-1.2, 0.6)); const reed = new THREE.Mesh(G1.cyl, M.leaf); reed.scale.set(0.09, rand(1.2, 2.4), 0.09); reed.position.set(x, L.y + 0.7, z); root.add(reed); }
+        for (let q = 0; q < 2; q++) { const k = Math.floor((q + rand(0.1, 0.9)) * n / 2) % n; if (L.r[k] < 16) continue; const [x, z, a] = lakeAt(L, k, -2), dk = new THREE.Group(); part(G1.box, M.planks, 2.6, 0.22, 11, 0, 0.75, 0, dk); for (const px of [-1.2, 1.2]) for (const pz of [-5, 0, 5]) part(G1.box, M.wood, 0.28, 1.9, 0.28, px, 0.6, pz, dk); dk.position.set(x, L.y - 0.1, z); dk.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); root.add(dk); const b = makeBoat(pick([0xc62828, 0x1565c0, 0xf9a825])); const [bx, bz] = lakeAt(L, (k + 3) % n, -9); b.position.set(bx, L.y, bz); b.rotation.y = rand(0, 6); root.add(b); anim.boats.push({ g: b, ph: rand(0, 6), y: L.y }); }
+        for (let q = 0; q < (farm ? 0 : 1); q++) { const b = makeBoat(0xfafafa), m = Math.min(...L.r) * 0.5, a = rand(0, 7); part(G1.cyl, M.wood, 0.08, 6, 0.08, 0, 3.6, 0.2, b); const sg = new THREE.Shape(); sg.moveTo(0, 0); sg.lineTo(2.6, 0); sg.lineTo(0, 5); sg.lineTo(0, 0); const sail = new THREE.Mesh(new THREE.ShapeGeometry(sg), toon(lakes.indexOf(L) % 2 ? 0xff8a65 : 0xfff8e1, { side: DS })); sail.position.set(0, 1.3, 0.1); sail.rotation.y = Math.PI / 2; b.add(sail); b.position.set(L.x + Math.cos(a) * m, L.y, L.z + Math.sin(a) * m); b.rotation.y = rand(0, 6); root.add(b); anim.boats.push({ g: b, ph: rand(0, 6), y: L.y }); }
+        for (let k = 0; k < 2; k++) { const d = makeCritter("chicken"), m = Math.min(...L.r); d.body.children.forEach(c => { if (c.material === M.beak) c.material = toon(0xff9800); }); d.legs.forEach(l => l.visible = false); d.g.scale.setScalar(0.9); root.add(d.g); anim.ducks.push({ c: d, cx: L.x, cz: L.z, r: rand(m * 0.3, m * 0.9), a: rand(0, 7), sp: rand(0.08, 0.2) * (Math.random() < 0.5 ? -1 : 1), y: L.y - 0.25 }); }
       }
     }
   }
@@ -1119,7 +1126,7 @@ function buildWorld(ti) {
     street([[0.92, 1.09], [0.66, 0.77]], 12, FENCE + 9.2, 5.6, n => { const g = protos[n % 4].clone(), m = new THREE.Mesh(sg0, names[n % 8]); m.position.set(0, 9, 3.65); g.add(m); return g; });
     const rm = lam({ map: TEX.rock }), arches = [];
     for (const fr of [0.28, 0.52, 0.86]) for (let d = 0; d < 60; d += 3) { const i = wrap(Math.round(fr * N) + d); if (forkO[i] > 0 || noFence(i) || kArr[i] > 1 / 80 || arches.some(j => Math.abs(j - i) < 60)) continue; const R0 = FENCE + 3.6; if (![-1, 1].every(q => clearRoad(pts[i].x + sides[i].x * q * R0, pts[i].z + sides[i].z * q * R0, R0 - 1))) continue; const g = place(new THREE.Group(), i, 0), t = new THREE.Mesh(new THREE.TorusGeometry(R0, 2.5, 7, 16, Math.PI), rm); t.scale.set(1, 0.85, 1.3); g.add(t); for (const q of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.2, 4, 7), rm); p.position.set(q * R0, 1.4, 0); g.add(p); } arches.push(i); for (const q of [-1, 1]) occupied.push([pts[i].x + sides[i].x * q * R0, pts[i].z + sides[i].z * q * R0, 4]); break; }
-    for (let k = 0; k < (IS_TOUCH ? 26 : 44); k++) { const i = Math.floor(rand(0, N)), q = Math.random() < 0.5 ? 1 : -1, r = rand(3, 7), l = FENCE + r + rand(3, 26), x = pts[i].x + sides[i].x * q * l, z = pts[i].z + sides[i].z * q * l; if (!clearRoad(x, z, FENCE + r + 2) || occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r)) continue; const hh = r * rand(1, 2.4), m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, hh, 7), rm); m.position.set(x, hh / 2 - 0.2, z); m.rotation.y = rand(0, 6); root.add(m); occupied.push([x, z, r]); }
+    for (let k = 0; k < (IS_TOUCH ? 26 : 44); k++) { const i = Math.floor(rand(0, N)), q = Math.random() < 0.5 ? 1 : -1, r = rand(3, 7), l = FENCE + r + rand(3, 26), x = pts[i].x + sides[i].x * q * l, z = pts[i].z + sides[i].z * q * l; if (!clearRoad(x, z, FENCE + r + 2) || occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r)) continue; const hh = r * rand(1, 2.4), m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, hh, 7), rm); m.position.set(x, gh(x, z) + hh / 2 - 1.5, z); m.rotation.y = rand(0, 6); root.add(m); occupied.push([x, z, r]); }
     { const s = findSpot(5, 300, true); if (s) { const g = addAt(new THREE.Group(), s[0], s[1]); for (const px of [-1.6, 1.6]) for (const pz of [-1.6, 1.6]) part(G1.box, M.wood, 0.3, 8, 0.3, px, 4, pz, g); part(G1.cyl, M.planks, 2.8, 3.6, 2.8, 0, 9.6, 0, g); part(G1.cone, toon(0x8d4b2a), 3.2, 1.6, 3.2, 0, 12.2, 0, g); } }
     const tw = new THREE.IcosahedronGeometry(0.7, 1), twm = lam({ color: 0xa9803f, wireframe: true });
     for (let k = 0; k < 10; k++) { const i = Math.floor(rand(0, N)); if (forkO[i] > 0) continue; const m = new THREE.Mesh(tw, twm); root.add(m); anim.tumble.push({ m, i, sg: Math.random() < 0.5 ? 1 : -1, u: rand(0, 40), sp: rand(3, 6) }); }
@@ -1134,23 +1141,11 @@ function buildWorld(ti) {
   }
   if (th === "sun") { const hv = new THREE.Group(), hy = toon(0xffd166), hb = toon(0xb5651d); for (let y = 0; y < 4; y++) part(G1.sph, y % 2 ? hb : hy, 0.95 - y * 0.16, 0.42, 0.95 - y * 0.16, 0, 0.9 + y * 0.45, 0, hv); part(G1.box, M.wood, 1.6, 0.5, 1.6, 0, 0.25, 0, hv); part(G1.sph, M.dark, 0.2, 0.2, 0.1, 0, 0.95, 0.88, hv); const hive = bake(hv); street([[0.05, 0.95]], 70, FENCE + 2.6, 1.5, () => hive.clone()); }
   if (farm) {
-    let best = null; for (let k = 0; k < 500; k++) { const x = rand(minX, maxX), z = rand(minZ, maxZ), d = nearest(x, z, 4).d; if (d > FENCE + 22 && (!best || d > best.d) && !occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 20)) best = { x, z, d }; }
-    if (best) {
-      const r = Math.min(farm ? 18 : 34, best.d - FENCE - 10), py = gh(best.x, best.z);
-      const pt = TEX.water.clone(); pt.needsUpdate = true;
-      const pond = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshPhongMaterial({ map: pt, color: 0xb3e5fc, shininess: 90, specular: 0xffffff })); pond.rotation.x = -Math.PI / 2; pond.position.set(best.x, py + 0.12, best.z); pond.userData.flat = true; root.add(pond); anim.water.push({ tex: pt, sx: 0.02, sy: 0 }); occupied.push([best.x, best.z, r + 5]);
-      const shore = new THREE.Mesh(new THREE.RingGeometry(r, r + 2.5, 40), lam({ color: 0xc9b07a })); shore.rotation.x = -Math.PI / 2; shore.position.set(best.x, py + 0.1, best.z); shore.userData.flat = true; root.add(shore);
-      for (let k = 0; k < 18; k++) { const a = rand(0, 7), rr = r + rand(0.5, 3); const reed = new THREE.Mesh(G1.cyl, M.leaf); reed.scale.set(0.08, rand(1, 2), 0.08); reed.position.set(best.x + Math.cos(a) * rr, py + 0.6, best.z + Math.sin(a) * rr); root.add(reed); }
-      for (let k = 0; k < 5; k++) { const d = makeCritter("chicken"); d.body.children.forEach(c => { if (c.material === M.beak) c.material = toon(0xff9800); }); d.legs.forEach(l => l.visible = false); d.g.scale.setScalar(0.9); d.g.position.set(best.x, py + 0.05, best.z); root.add(d.g); anim.ducks.push({ c: d, cx: best.x, cz: best.z, r: rand(r * 0.3, r * 0.8), a: rand(0, 7), sp: rand(0.15, 0.3) * (Math.random() < 0.5 ? -1 : 1), y: py - 0.25 }); }
-    }
-  }
-
-  if (farm) {
     const fh = findSpot(16, 500, true); if (fh) { const h = makeFarmhouse(); addAt(h.g, fh[0], fh[1]); const ch = h.chimney.clone(); ch.applyAxisAngle(new V3(0, 1, 0), h.g.rotation.y); anim.smoke.push({ x: fh[0] + ch.x, y: h.g.position.y + ch.y, z: fh[1] + ch.z, t: 0 }); }
     for (let k = 0; k < 2; k++) { const s = findSpot(15, 500, true); if (s) addAt(makeBarn(false), s[0], s[1]); }
     for (let k = 0; k < 3; k++) { let best = null; for (let q = 0; q < 300; q++) { const x = rand(minX - 150, maxX + 150), z = rand(minZ - 150, maxZ + 150); if (!freeAt(x, z, 7)) continue; const y = gh(x, z); if (!best || y > best.y) best = { x, z, y }; } if (best) { occupied.push([best.x, best.z, 7]); const wmill = makeWindmill(); addAt(wmill.g, best.x, best.z); anim.mills.push(wmill.hub); } }
     { const s = findSpot(4, 300, true); if (s) { const t = makeTractor(0xd32f2f); addAt(t.g, s[0], s[1], false); t.g.rotation.y = rand(0, 6); } }
-    { const s = findSpot(30, 500, true); if (s) { const path = []; for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4; path.push([s[0] + Math.cos(a) * 22, s[1] + Math.sin(a) * 22]); } const f = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), lam({ map: TEX.field })); f.rotation.x = -Math.PI / 2; f.position.set(s[0], gh(s[0], s[1]) + 0.08, s[1]); f.userData.flat = true; root.add(f); const t = makeTractor(0x2e7d32); root.add(t.g); anim.tractors.push({ t, path, k: 0, u: 0 }); } }
+    { const s = findSpot(30, 500, true); if (s) { const path = []; for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4; path.push([s[0] + Math.cos(a) * 22, s[1] + Math.sin(a) * 22]); } drape(s[0], s[1], 26, 26, 0, lam({ map: TEX.field }), 0.18); const t = makeTractor(0x2e7d32); root.add(t.g); anim.tractors.push({ t, path, k: 0, u: 0 }); } }
   }
   if (!desert) {
     const nb = th === "lake" || winter ? 0 : 1;
@@ -1175,7 +1170,7 @@ function buildWorld(ti) {
     const fw = rand(28, 48), fd = rand(24, 40), s = findSpot(Math.hypot(fw, fd) / 2, 500, true); if (!s) continue;
     const rot = rand(0, Math.PI);
     const kind = farm ? ["wheat", "sun", "apple", "pumpkin", "wheat", "apple", "sun"][k] : autumn ? "apple" : th === "sun" ? "sun" : "wheat";
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), fieldMat); f.rotation.x = -Math.PI / 2; f.rotation.z = rot; f.position.set(s[0], gh(s[0], s[1]) + 0.06, s[1]); f.userData.flat = true; root.add(f);
+    drape(s[0], s[1], fw, fd, rot, fieldMat, 0.18);
     const cr = Math.cos(-rot), sr = Math.sin(-rot);
     const da = kind === "sun" ? 2.2 : kind === "apple" ? 6 : kind === "pumpkin" ? 2.6 : 1.6, db = kind === "sun" ? 2.4 : kind === "apple" ? 6.5 : kind === "pumpkin" ? 2.6 : 2;
     for (let a = -fw / 2 + 2; a < fw / 2 - 1; a += da) for (let b = -fd / 2 + 2; b < fd / 2 - 1; b += db) {
@@ -1259,12 +1254,12 @@ function buildWorld(ti) {
   }
   if (desert) {
     const rockMat = lam({ map: TEX.rock });
-    for (let k = 0; k < 9; k++) { const r = rand(10, 22), hh = rand(18, 42), s = findSpot(r + 4, 400, true) || findSpot(r + 4, 400); if (!s) continue; const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, hh, 7), rockMat); m.position.set(s[0], hh / 2, s[1]); m.rotation.y = rand(0, 6); root.add(m); }
+    for (let k = 0; k < 9; k++) { const r = rand(10, 22), hh = rand(18, 42), s = findSpot(r + 4, 400, true) || findSpot(r + 4, 400); if (!s) continue; const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, hh, 7), rockMat); m.position.set(s[0], gh(s[0], s[1]) + hh / 2 - 2, s[1]); m.rotation.y = rand(0, 6); root.add(m); }
     const cacN = IS_TOUCH ? 90 : 160, cMat = toon(0x4f8f3a);
     const cT = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.6, 1, 8), cMat, cacN), cA = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.38, 1, 8), cMat, cacN * 4);
     let cc = 0, ca = 0;
-    for (let k = 0; k < cacN * 6 && cc < cacN; k++) { const x = rand(minX - 200, maxX + 200), z = rand(minZ - 200, maxZ + 200); if (!freeAt(x, z, 2)) continue; const hh = rand(3.5, 6.5); dm.rotation.set(0, rand(0, 6), 0); dm.position.set(x, hh / 2, z); dm.scale.set(1, hh, 1); dm.updateMatrix(); cT.setMatrixAt(cc, dm.matrix);
-      for (const s of [-1, 1]) { if (Math.random() < 0.25) continue; const ay = rand(hh * 0.35, hh * 0.6), ah = rand(1.5, 2.4); dm.position.set(x + s * 0.95, ay + 0.2, z); dm.rotation.set(0, 0, s * 1.4); dm.scale.set(1, 1.2, 1); dm.updateMatrix(); cA.setMatrixAt(ca++, dm.matrix); dm.position.set(x + s * 1.5, ay + ah / 2 + 0.3, z); dm.rotation.set(0, 0, 0); dm.scale.set(1, ah, 1); dm.updateMatrix(); cA.setMatrixAt(ca++, dm.matrix); }
+    for (let k = 0; k < cacN * 6 && cc < cacN; k++) { const x = rand(minX - 200, maxX + 200), z = rand(minZ - 200, maxZ + 200); if (!freeAt(x, z, 2)) continue; const hh = rand(3.5, 6.5), gy = gh(x, z); dm.rotation.set(0, rand(0, 6), 0); dm.position.set(x, gy + hh / 2, z); dm.scale.set(1, hh, 1); dm.updateMatrix(); cT.setMatrixAt(cc, dm.matrix);
+      for (const s of [-1, 1]) { if (Math.random() < 0.25) continue; const ay = rand(hh * 0.35, hh * 0.6), ah = rand(1.5, 2.4); dm.position.set(x + s * 0.95, gy + ay + 0.2, z); dm.rotation.set(0, 0, s * 1.4); dm.scale.set(1, 1.2, 1); dm.updateMatrix(); cA.setMatrixAt(ca++, dm.matrix); dm.position.set(x + s * 1.5, gy + ay + ah / 2 + 0.3, z); dm.rotation.set(0, 0, 0); dm.scale.set(1, ah, 1); dm.updateMatrix(); cA.setMatrixAt(ca++, dm.matrix); }
       cc++; }
     cT.count = cc; cA.count = ca; root.add(cT, cA);
     const signs = ["HAN", "BAKKAL", "DEMİRCİ", "POSTA", "FIRIN", "BERBER"], woodCols = [0xa0693a, 0x8d5a2b, 0xb57a45, 0x7a4b25];
@@ -1313,9 +1308,10 @@ function buildWorld(ti) {
       const D = DEC[key], L = []; for (let i = 0; i < N; i += D.step) { if (SF[i] !== key || noFence(i)) continue; for (const sg of [-1, 1]) { if (forkO[i] > 0 && sg === fs0) continue; L.push([i, sg]); } }
       if (!L.length) continue;
       const im = new THREE.InstancedMesh(D.geo, D.mat, L.length), lampM = D.lamp ? new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 8, 6), basic({ color: 0xffd98a }), L.length) : null;
-      L.forEach(([i, sg], n) => { const l = sg * (D.l + (D.side ? rand(-D.side, D.side) : 0)), q = D.size ? rand(...D.size) : 1; dm.position.set(pts[i].x + sides[i].x * l, HR[i] + D.y + (D.jit ? rand(-D.jit, D.jit) : 0), pts[i].z + sides[i].z * l); dm.rotation.set(0, D.spin ? rand(0, 6) : Math.atan2(tans[i].x, tans[i].z), 0); dm.scale.set(q, D.flat ? 1 : q, q); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix); if (D.cols) im.setColorAt(n, new THREE.Color(D.alt ? D.cols[Math.floor(i / D.step) % 2] : pick(D.cols))); if (lampM) { dm.position.y += 1.45; dm.scale.set(1, 1, 1); dm.updateMatrix(); lampM.setMatrixAt(n, dm.matrix); } });
+      L.forEach(([i, sg], n) => { const l = sg * (D.l + (D.side ? rand(-D.side, D.side) : 0)), q = D.size ? rand(...D.size) : 1; dm.position.set(pts[i].x + sides[i].x * l, HR[i] + D.y + (D.jit ? rand(-D.jit, D.jit) : 0), pts[i].z + sides[i].z * l); dm.rotation.order = "YXZ"; dm.rotation.set(D.spin ? 0 : -Math.atan(GR[i]), D.spin ? rand(0, 6) : Math.atan2(tans[i].x, tans[i].z), 0); dm.scale.set(q, D.flat ? 1 : q, q); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix); if (D.cols) im.setColorAt(n, new THREE.Color(D.alt ? D.cols[Math.floor(i / D.step) % 2] : pick(D.cols))); if (lampM) { dm.position.y += 1.45; dm.scale.set(1, 1, 1); dm.updateMatrix(); lampM.setMatrixAt(n, dm.matrix); } });
       if (D.flat) im.userData.flat = true; root.add(im); if (lampM) { lampM.userData.noCast = true; root.add(lampM); }
     }
+    dm.rotation.order = "XYZ";
   }
   const baleN = 40, bales = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.9, 0.9, 1.5, 14), [M.hay, M.hayEnd, M.hayEnd], baleN); let bc2 = 0;
   for (let k = 0; k < N && bc2 < baleN; k += Math.floor(N / baleN)) { if (kArr[k] < 1 / 60 || noFence(k)) continue; const sg = -inner[k] || 1; if (fork && forkO[k] > 0 && sg === fork.s) continue; const off = sg * (FENCE + 1.6), x = pts[k].x + sides[k].x * off, z = pts[k].z + sides[k].z * off; if (inLake(x, z, 1)) continue; dm.position.set(x, gh(x, z) + 0.9, z); dm.rotation.set(0, Math.atan2(tans[k].x, tans[k].z), Math.PI / 2); dm.scale.set(1, 1, 1); dm.updateMatrix(); bales.setMatrixAt(bc2++, dm.matrix); }
@@ -1342,7 +1338,7 @@ function buildWorld(ti) {
   {
     const birdGeo = new THREE.BufferGeometry(); birdGeo.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0.4, -1, 0, -0.3, 0, 0, -0.1, 0, 0, 0.4, 0, 0, -0.1, 1, 0, -0.3], 3)); birdGeo.computeVertexNormals();
     const birdMat = basic({ color: winter ? 0x37474f : 0x3e2723, side: THREE.DoubleSide });
-    for (let f = 0; f < 3; f++) { const fcx = cx + rand(-150, 150), fcz = cz + rand(-150, 150), r = rand(80, 160), y = rand(45, 80), sp = rand(0.08, 0.14) * (Math.random() < 0.5 ? -1 : 1); for (let b = 0; b < 7; b++) { const m = new THREE.Mesh(birdGeo, birdMat); m.scale.setScalar(1.1); m.userData.noCast = true; root.add(m); anim.birds.push({ m, cx: fcx, cz: fcz, r: r + (b % 3) * 3, y: y + (b % 2) * 2, a: b * 0.07, sp, ph: rand(0, 6) }); } }
+    for (let f = 0; f < 3; f++) { const fcx = cx + rand(-150, 150), fcz = cz + rand(-150, 150), r = rand(80, 160), y = rand(65, 100), sp = rand(0.08, 0.14) * (Math.random() < 0.5 ? -1 : 1); for (let b = 0; b < 7; b++) { const m = new THREE.Mesh(birdGeo, birdMat); m.scale.setScalar(1.1); m.userData.noCast = true; root.add(m); anim.birds.push({ m, cx: fcx, cz: fcz, r: r + (b % 3) * 3, y: y + (b % 2) * 2, a: b * 0.07, sp, ph: rand(0, 6) }); } }
   }
 
   const mtnMat = lam({ color: desert ? 0xc77a4a : 0x9db4c8, fog: false }), snowMat = lam({ color: desert ? 0xd98d58 : 0xf4f8fb, fog: false }), farHill = lam({ color: desert ? 0xd9935a : winter ? 0xdfe7ee : autumn ? 0xb9a35c : 0x8fb06a, fog: false });
@@ -1363,10 +1359,10 @@ function buildWorld(ti) {
     for (const d of [-3, 0, 3]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), crateMat); place(m, mi, fs0 * forkO[mi] + d, 1.25); boxes.push({ m, i: mi, off: fs0 * forkO[mi] + d, x: m.position.x, z: m.position.z, y: HR[mi], t: 0 }); }
 
   }
-  for (const fr of [0.36, 0.88]) { let found = -1; for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 50)) { found = i; break; } } for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 34)) { found = i; break; } } if (found < 0) continue;
+  for (const fr of [0.36, 0.88]) { let found = -1; for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 50)) { found = i; break; } } for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 34)) { found = i; break; } } for (let d = 0; d < N / 3 && found < 0; d += 4) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); if (straight(i, 20)) { found = i; break; } } if (found < 0) continue;
     const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(6.5, 1.5); shape.lineTo(6.5, 0); shape.lineTo(0, 0);
     const geo = new THREE.ExtrudeGeometry(shape, { depth: W - 1, bevelEnabled: false }); geo.rotateY(-Math.PI / 2); geo.translate((W - 1) / 2, 0, 0);
-    const rmp = new THREE.Mesh(geo, [toon(0xffffff, { map: TEX.chevron }), M.planks]); place(rmp, found, 0, 0.02); ramps.push({ i: found }); mark(found, 40);
+    const rmp = new THREE.Mesh(geo, [toon(0xffffff, { map: TEX.chevron }), M.planks]); place(rmp, found, 0, 0.02); rmp.rotation.order = "YXZ"; rmp.rotation.x = -Math.atan(GR[wrap(found + 1)]); ramps.push({ i: found }); mark(found, 40);
     for (const sg of [-1, 1]) place(new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 8), toon(0xff7043)), wrap(found + 3), sg * (W / 2 + 0.6), 0.6); }
   const zones = [];
   {
@@ -1377,25 +1373,25 @@ function buildWorld(ti) {
     const ZL = 16;
     for (const fr of [0.33, 0.68]) {
       let found = -1;
-      for (let d = 0; d < N / 2 && found < 0; d += 3) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); let ok = true; for (let k = -2; k < ZL + 2; k++) { const ii = wrap(i + k); if (busy.has(ii) || forkO[ii] > 0 || noFence(ii)) { ok = false; break; } } if (ok) { found = i; break; } }
+      for (let d = 0; d < N / 2 && found < 0; d += 3) for (const sgn of [1, -1]) { const i = wrap(Math.round(fr * N) + sgn * d); let ok = true; for (let k = -2; k < ZL + 2; k++) { const ii = wrap(i + k); if (busy.has(ii) || forkO[ii] > 0 || noFence(ii) || (d < N / 4 && kArr[ii] > 1 / 75)) { ok = false; break; } } if (ok) { found = i; break; } }
       if (found < 0) continue;
-      ribbon(-W / 2 + 0.6, W / 2 - 0.6, 0.085, 0.085, 4, zMat, found, found + ZL).userData.flat = true;
+      ribbon(-W / 2 + 0.6, W / 2 - 0.6, 0.11, 0.11, 4, zMat, found, found + ZL).userData.flat = true;
       zones.push({ a: found, b: found + ZL, alt: false }); mark(found + ZL / 2, ZL / 2 + 4);
     }
     if (fork) {
       const zm = fork.a + Math.floor(fork.len / 2), za = zm - 8, zb = zm + 8;
-      ribbon(i => fs0 * forkO[i] - W / 2 + 0.6, i => fs0 * forkO[i] + W / 2 - 0.6, 0.09, 0.09, 4, zMat, za, zb).userData.flat = true;
+      ribbon(i => fs0 * forkO[i] - W / 2 + 0.6, i => fs0 * forkO[i] + W / 2 - 0.6, 0.11, 0.11, 4, zMat, za, zb).userData.flat = true;
       zones.push({ a: za, b: zb, alt: true });
     }
   }
   for (const [n2, fr] of [0.12, 0.45, 0.66].entries()) { let found = -1; for (let d = 0; d < N / 4 && found < 0; d += 3) { const i = wrap(Math.round(fr * N) + d); if (straight(i, 8)) found = i; } if (found < 0) continue;
-    const o = [-3.2, 3.2, 0][n2], m = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), basic({ map: TEX.pad, transparent: true, opacity: 0.95 })); m.rotation.order = "YXZ"; place(m, found, o, 0.095); m.rotation.x = -Math.PI / 2; m.userData.flat = true; pads.push({ x: m.position.x, z: m.position.z, i: found, off: o }); mark(found, 6); }
-  if (T.mud) for (const fr of [0.3, 0.62, 0.93]) { let found = -1; for (let d = 0; d < N / 5 && found < 0; d += 3) { const i = wrap(Math.round(fr * N) + d); if (!busy.has(i) && forkO[i] === 0) found = i; } if (found < 0) continue; const o = rand(-3.5, 3.5), m = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), basic({ map: TEX.mud, transparent: true, depthWrite: false })); m.rotation.order = "YXZ"; place(m, found, o, 0.09); m.rotation.x = -Math.PI / 2; m.rotation.z = rand(0, 6); m.userData.flat = true; mud.push({ x: m.position.x, z: m.position.z, r: 2.6 }); mark(found, 5); }
+    const o = [-3.2, 3.2, 0][n2], m = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), basic({ map: TEX.pad, transparent: true, opacity: 0.95 })); m.rotation.order = "YXZ"; place(m, found, o, 0.12); lay(m, found); m.userData.flat = true; pads.push({ x: m.position.x, z: m.position.z, i: found, off: o }); mark(found, 6); }
+  if (T.mud) for (const fr of [0.3, 0.62, 0.93]) { let found = -1; for (let d = 0; d < N / 5 && found < 0; d += 3) { const i = wrap(Math.round(fr * N) + d); if (!busy.has(i) && forkO[i] === 0) found = i; } if (found < 0) continue; const o = rand(-3.5, 3.5), m = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), basic({ map: TEX.mud, transparent: true, depthWrite: false })); m.rotation.order = "YXZ"; place(m, found, o, 0.12); lay(m, found); m.rotation.z = rand(0, 6); m.userData.flat = true; mud.push({ x: m.position.x, z: m.position.z, r: 2.6 }); mark(found, 5); }
   { let st0 = -1; for (let i = 0; i <= N; i++) { const hot = i < N && kArr[i] > 1 / 42; if (hot && st0 < 0) st0 = i; if (!hot && st0 >= 0) { if (i - st0 > 12) { const sg = inner[wrap(st0 + Math.floor((i - st0) / 2))] || 1; for (let k = st0; k < i; k += 9) { const ii = wrap(k); if (noFence(ii) || (forkO[ii] > 0 && fork && -sg === fork.s)) continue; const sgn = place(new THREE.Group(), ii, -sg * (FENCE - 0.8)); part(G1.box, M.dark, 0.15, 1.6, 0.15, 0, 0.8, 0, sgn); const bd = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), toon(0xffffff, { map: TEX.chevron })); bd.position.y = 1.9; bd.rotation.y = Math.PI; if (sg < 0) bd.scale.x = -1; sgn.add(bd); } } st0 = -1; } } }
 
   root.traverse(o => { if (!o.isMesh) return; o.receiveShadow = true; o.castShadow = !o.userData.flat && !o.userData.noCast && !o.isPoints; });
   for (const b of boxes) b.m.castShadow = true;
-  return { zones, skirts, SF, sections, lakes, root, T, pts, tans, sides, LEN, SEG, kArr, inner, racingLine, wrap, START, minX, maxX, minZ, maxZ, boxes, anim, nearest, forkO, fork, pads, ramps, mud, HR, hAt, gh, LIM, stream, bridge, barnRange };
+  return { zones, skirts, SF, GR, sections, lakes, root, T, pts, tans, sides, LEN, SEG, kArr, inner, racingLine, wrap, START, minX, maxX, minZ, maxZ, boxes, anim, nearest, forkO, fork, pads, ramps, mud, HR, hAt, gh, LIM, stream, bridge, barnRange };
 }
 function speedProfile(A, top) {
   const BR = 26, v = world.kArr.map(k => Math.min(top, Math.sqrt(A / Math.max(k, 1e-5))));
@@ -1591,7 +1587,7 @@ function tickTimers(k, dt) {
   if (k.boostT <= 0) k.boostMul = 1;
   if (k.mudT <= 0) k.mudMul = 1;
 }
-function topMul(k) { let m = 1; if (k.boostT > 0) m *= k.boostMul; if (k.nosT > 0) m *= 1.28; if (k.mudT > 0) m *= k.mudMul; return m; }
+function topMul(k) { let m = 1; if (k.boostT > 0) m *= k.boostMul; if (k.nosT > 0) m *= 1.28; if (k.mudT > 0) m *= k.mudMul; const w = world, t = w.tans[k.idx]; return m * (1 - clamp(w.GR[k.idx] * (Math.sin(k.h) * t.x + Math.cos(k.h) * t.z), -0.14, 0.14) * 0.55); }
 
 function startDrift(k, dir) { k.drift = dir; k.driftT = 0; k.driftLvl = 0; if (k.air <= 0.05) { k.vy = 3.4; k.air = 0.01; } if (k.isPlayer) sfx.hop(); }
 function endDrift(k) {
@@ -2315,7 +2311,7 @@ function updateCamera(dt) {
   if (camMode === 2) { want = new V3(p.x + Math.sin(p.h) * 0.2, p.gy + p.air + 1.75, p.z + Math.cos(p.h) * 0.2); look = new V3(p.x + Math.sin(p.h) * 14, p.gy + p.air + 1.4, p.z + Math.cos(p.h) * 14); }
   else {
     want = new V3(p.x - fx * back + Math.cos(camYaw) * p.slip * 1.4, by + up, p.z - fz * back - Math.sin(camYaw) * p.slip * 1.4);
-    look = new V3(p.x + fx * 6, by + 1.15, p.z + fz * 6);
+    { const w = world, t = w.tans[p.idx], fw = Math.sin(p.h) * t.x + Math.cos(p.h) * t.z, sl = w.GR[p.idx] * fw, ah = w.HR[w.wrap(p.idx + (fw >= 0 ? 7 : -7))] - w.HR[p.idx]; want.y -= sl * back * 0.45; look = new V3(p.x + fx * 6, by + 1.15 + clamp(ah * 0.5, -1.4, 1.4), p.z + fz * 6); }
     if (world.gh) want.y = Math.max(want.y, world.gh(want.x, want.z) + 1.4);
     if (world.barnRange) { const i = p.idx, r = world.barnRange; if (((i - r.a + N) % N) <= (r.b - r.a) + 6) want.y = Math.min(want.y, p.gy + 4.5); }
   }
@@ -2424,8 +2420,8 @@ function animWorld(dt) {
     for (const w of tr.t.wheels) w.rotation.x += dt * 3 / w.scale.y;
     if (Math.random() < dt * 6) puff(x + Math.sin(tr.t.g.rotation.y) * 1.4, world.gh(x, z) + 3.6, z + Math.cos(tr.t.g.rotation.y) * 1.4, 0x8d8d8d, 0.5);
   }
-  for (const b of a.boats) { b.g.position.y = 0.15 + Math.sin(T * 1.4 + b.ph) * 0.09; b.g.rotation.z = Math.sin(T * 1.1 + b.ph) * 0.05; }
-  for (const q of a.tumble) { q.u += dt * q.sp; const i = world.wrap(q.i + Math.floor((q.u % 90) / world.SEG)), l = q.sg * (FENCE + 2.6 + Math.sin(q.u * 0.2)); q.m.visible = world.forkO[i] === 0; q.m.position.set(world.pts[i].x + world.sides[i].x * l, 0.7 + Math.abs(Math.sin(q.u * 0.9)) * 0.7, world.pts[i].z + world.sides[i].z * l); q.m.rotation.x = q.u * 1.2; q.m.rotation.y = q.u * 0.3; }
+  for (const b of a.boats) { b.g.position.y = b.y + Math.sin(T * 1.4 + b.ph) * 0.09; b.g.rotation.z = Math.sin(T * 1.1 + b.ph) * 0.05; }
+  for (const q of a.tumble) { q.u += dt * q.sp; const i = world.wrap(q.i + Math.floor((q.u % 90) / world.SEG)), l = q.sg * (FENCE + 2.6 + Math.sin(q.u * 0.2)); q.m.visible = world.forkO[i] === 0; q.m.position.set(world.pts[i].x + world.sides[i].x * l, world.HR[i] + 0.5 + Math.abs(Math.sin(q.u * 0.9)) * 0.7, world.pts[i].z + world.sides[i].z * l); q.m.rotation.x = q.u * 1.2; q.m.rotation.y = q.u * 0.3; }
   for (const s of a.smoke) { s.t -= dt; if (s.t <= 0) { s.t = 0.35; emit(FX.pool, s.x + rand(-0.3, 0.3), s.y, s.z + rand(-0.3, 0.3), 0xcfcfcf, 1.0, rand(0.2, 0.8), rand(1.2, 2), rand(-0.2, 0.2), 3.5, 3, 0, 0.6); } }
 }
 
