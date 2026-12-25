@@ -882,7 +882,7 @@ const CHARS = [
   { id: "kaplumbaga", pw: "Ara sıra kabuğuna çekilir", name: "Ceviz", kind: "Sakin kaplumbağa", kart: "shell", kartName: "Kabuk kart", color: 0x3f8f58, accent: 0xe8d59a, top: 1.03, acc: 0.93, turn: 1.0, w: 1.25 },
   { id: "fare", pw: "Virajları çok iyi alır", name: "Çıtır", kind: "Afacan fare", kart: "cheese", kartName: "Peynir kart", color: 0xf2bd2c, accent: 0xe4574c, top: 0.96, acc: 1.1, turn: 1.15, w: 0.7 }
 ];
-const VOICE = { tavuk: "cluck", kopek: "woof", inek: "moo", tavsan: "squeak", keci: "baa2", koyun: "baa", ordek: "quack", esek: "heehaw", kirpi: "squeak", horoz: "cluck", sincap: "squeak", at: "heehaw", kedi: "squeak", manda: "moo", kaplumbaga: "squeak", fare: "squeak" };
+const VOICE = { tavuk: "cluck", kopek: "woof", inek: "moo", tavsan: "squeak", keci: "baa2", koyun: "baa", ordek: "quack", esek: "heehaw", kirpi: "hifla", horoz: "otus", sincap: "cik", at: "kisne", kedi: "miyav", manda: "bogur", kaplumbaga: "homur", fare: "vik" };
 const SK = SIM ? 0.2 : IS_TOUCH ? 1.45 : 1, CLAY = new Map();
 const clayAdd = (key, d) => { const g = sdfGeo(d); SHARED_GEO.add(g); CLAY.set(key, g); return g; }, clayQ = []; let clayDry = false, clayWk = [];
 const clay = (key, h, f) => {
@@ -3157,7 +3157,7 @@ function finishKart(k) {
   if (k.isPlayer) {
     { const b = +(store.get(raceKey(st.trackIdx)) || 0); if (!iki && !MD.tam && st.mod !== "sinirsiz" && (!b || k.finished < b)) { store.set(raceKey(st.trackIdx), k.finished.toFixed(2)); st.newRace = !!b; } }
     if (MD.tam) tamBitti(k); const r = k.finishRank; note(MD.rakip === 0 ? fmt(k.finished) : r === 1 ? "Birinci oldun!" : r + ". oldun", k); buzz(r === 1 ? [60, 60, 140] : 80);
-    sfx.finish(r); if (r <= 3) sfx.voice(k.ch.id, 1);
+    sfx.finish(r); AU.cosT = 0; sfx.tezahurat(r <= 3 ? 0.9 : 0.45); if (r <= 3) sfx.voice(k.ch.id, 1);
     endDrift(k);
     bitisBekle();
   }
@@ -3362,7 +3362,7 @@ function hitKart0(k, type, by, sure) {
     const msg = { yumurta: "Yumurta bombası patladı!", saman: "Saman balyasına çarptın!", tavuk: "Çılgın tavuk yakaladı!", balkabagi: "Balkabağı ezdi!", devyumurta: "Dev yumurta ezdi!" }[type] || "Çarpıldın!";
     spinOut(k, msg);
   }
-  if (by && by !== k) { by.cheerT = Math.max(by.cheerT, 1.3); if (by.isPlayer) { note(k.ch.name + " vuruldu!", by); sfx.voice(k.ch.id, 0.8); } }
+  if (by && by !== k) { by.cheerT = Math.max(by.cheerT, 1.3); if (by.isPlayer) { note(k.ch.name + " vuruldu!", by); sfx.voice(k.ch.id, 0.8); if (world.arena) sfx.tezahurat(0.45); } }
   if (yakin(k.x, k.z) < 30) sfx.voice(k.ch.id, k.isPlayer ? 1 : 0.5);
   return true;
 }
@@ -3498,7 +3498,7 @@ function airUpdate(k, dt) {
       if (k.airT > 0.3) {
         for (let q = 0; q < 6; q++) puff(k.x, k.gy + 0.3, k.z, 0xd7b48a, 1.1);
         k.wob = Math.max(k.wob, 0.3); k.landT = 0.25; if (k.big || k.ch.id === "keci") { k.boostT = Math.max(k.boostT, 0.7); k.boostMul = Math.max(k.boostMul, 1.24); k.big = false; }
-        if (k.trickDone && k.trickT <= 0 && k.spinT <= 0) { k.boostT = Math.max(k.boostT, 0.85); k.boostMul = Math.max(k.boostMul, 1.3); spark(k.x, k.gy + 0.6, k.z, 10, [0xffeb3b, 0xffffff], 1); k.say.numara++; if (k.isPlayer) { note("Numara turbosu!", k); sfx.turbo(2); } }
+        if (k.trickDone && k.trickT <= 0 && k.spinT <= 0) { k.boostT = Math.max(k.boostT, 0.85); k.boostMul = Math.max(k.boostMul, 1.3); spark(k.x, k.gy + 0.6, k.z, 10, [0xffeb3b, 0xffffff], 1); k.say.numara++; if (k.isPlayer) { note("Numara turbosu!", k); sfx.turbo(2); if (AU.kalN > 0.15) sfx.tezahurat(0.6, AU.kalY); } }
         if (k.isPlayer) { sars(k, 0.18); sfx.land(); buzz(25); }
       }
       k.trickDone = false; k.airT = 0;
@@ -3517,7 +3517,7 @@ const FX = { pool: [], add: [], live: [] };
 function emit(pool, x, y, z, color, size, vx, vy, vz, life, grow, grav, alpha) {
   if (BIR.kat > 1.45 && ++BIR.fx % 3 === 0) return; const s = pool.pop(); if (!s) return;
   s.visible = true; s.position.set(x, y, z); s.material.color.setHex(color); if (pool === FX.add) s.material.color.multiplyScalar(POST ? 3 : 1.5); s.scale.setScalar(size); s.material.opacity = alpha;
-  FX.live.push({ s, pool, vx, vy, vz, life, max: life, size, grow, grav, alpha });
+  const p = { s, pool, vx, vy, vz, life, max: life, size, grow, grav, alpha, drag: 0 }; FX.live.push(p); return p;
 }
 function puff(x, y, z, color, size) { emit(FX.pool, x + rand(-0.4, 0.4), y, z + rand(-0.4, 0.4), color, size, rand(-1, 1), rand(0.6, 1.8), rand(-1, 1), rand(0.5, 0.9), size * 1.6, 0, 0.8); }
 function spark(x, y, z, n, colors, power) { for (let q = 0; q < n; q++) { const a = rand(0, 7), v = rand(2, 7) * power; emit(FX.add, x, y, z, pick(colors), 0.35, Math.cos(a) * v, rand(2, 6) * power, Math.sin(a) * v, rand(0.25, 0.5), 0.15, 18, 1); } }
@@ -3526,7 +3526,7 @@ function updateFx(dt) {
   for (let n = FX.live.length - 1; n >= 0; n--) {
     const p = FX.live[n]; p.life -= dt;
     if (p.life <= 0) { p.s.visible = false; p.pool.push(p.s); FX.live[n] = FX.live[FX.live.length - 1]; FX.live.pop(); continue; }
-    if (p.grav) p.vy -= p.grav * dt;
+    if (p.grav) p.vy -= p.grav * dt; if (p.drag) { const q = Math.exp(-p.drag * dt); p.vx *= q; p.vy *= q; p.vz *= q; }
     p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt;
     const t = 1 - p.life / p.max; p.s.scale.setScalar(p.size + p.grow * t); p.s.material.opacity = p.alpha * (p.life / p.max);
   }
@@ -3561,9 +3561,9 @@ for (const splatCv of splatlar) {
 function showSplat(k) { const c = splatlar[k.no]; c.style.transition = "opacity .1s"; c.style.opacity = "1"; }
 
 const SESK = { 0: 0, 1: 1, 2: 0.42 };
-const AU = { ctx: null, sfx: store.get("ciftlik-ses") || "1", mus: store.get("ciftlik-muzik") || "1", master: null, sfxG: null, musG: null, eng: null, drift: null, noise: null, next: 0, step: 0, voiceT: 0 };
+const AU = { ctx: null, sfx: store.get("ciftlik-ses") || "1", mus: store.get("ciftlik-muzik") || "1", master: null, sfxG: null, musG: null, eng: null, drift: null, noise: null, voiceT: 0, cos: 0, cosT: 0, kalT: 0, kalN: 0, tez: null };
 function audioInit() {
-  if (AU.ctx) { if (AU.ctx.state === "suspended") AU.ctx.resume().catch(() => {}); return; }
+  if (AU.ctx) { if (AU.ctx.state !== "running") AU.ctx.resume().catch(() => {}); return; }
   try {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const ctx = AU.ctx = new C();
@@ -3571,15 +3571,17 @@ function audioInit() {
     AU.sfxG = ctx.createGain(); AU.sfxG.gain.value = 0.35 * SESK[AU.sfx]; AU.sfxG.connect(AU.master);
     AU.musG = ctx.createGain(); AU.musG.gain.value = 0.3 * SESK[AU.mus]; AU.musG.connect(AU.master);
     const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.noise = nb;
-    AU.eng = [0, 1].map(n => { const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    o1.type = "sawtooth"; o2.type = "square"; o2.detune.value = -1200 + n * 40; f.type = "lowpass"; f.frequency.value = 700; f.Q.value = 3; g.gain.value = 0;
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(AU.sfxG); o1.start(); o2.start(); return { o1, o2, f, g }; });
-    const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true; const bf = ctx.createBiquadFilter(); bf.type = "bandpass"; bf.frequency.value = 1500; bf.Q.value = 0.9; const dg = ctx.createGain(); dg.gain.value = 0;
-    ns.connect(bf); bf.connect(dg); dg.connect(AU.sfxG); ns.start(); AU.drift = { bf, g: dg };
-    AU.next = ctx.currentTime + 0.1;
+    const yon = out => { if (!ctx.createStereoPanner) return { n: out, p: null }; const p = ctx.createStereoPanner(); p.connect(out); return { n: p, p: p.pan }; };
+    AU.eng = [0, 1].map(() => {
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), l = ctx.createOscillator(), ld = ctx.createGain(), am = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain(), y = yon(AU.sfxG);
+      f.type = "lowpass"; g.gain.value = 0; ld.gain.value = 0; o1.connect(f); o2.connect(f); f.connect(am); l.connect(ld); ld.connect(am.gain); am.connect(g); g.connect(y.n); o1.start(); o2.start(); l.start(); return { o1, o2, l, ld, f, g, pan: y.p, tip: "" };
+    });
+    const dongu = (tip, fr, q, sure) => { const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * sure), ctx.sampleRate), v = b.getChannelData(0), n = ctx.createBufferSource(), bf = ctx.createBiquadFilter(), g = ctx.createGain(); for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1; n.buffer = b; n.loop = true; bf.type = tip; bf.frequency.value = fr; bf.Q.value = q; g.gain.value = 0; n.connect(bf); bf.connect(g); g.connect(AU.sfxG); n.start(); return { bf, g }; };
+    AU.drift = dongu("bandpass", 1500, 0.9, 2.3); AU.ciy = dongu("bandpass", 1150, 9, 1.9); AU.ruz = dongu("bandpass", 420, 0.7, 3.1); AU.alev = dongu("lowpass", 620, 0.8, 1.7); AU.kal = ctx.createGain(); AU.kal.gain.value = 0; { const y = yon(AU.sfxG); AU.kal.connect(y.n); AU.kalP = y.p; }
   } catch (e) { AU.ctx = null; }
 }
 document.addEventListener("pointerdown", audioInit); document.addEventListener("keydown", audioInit);
+document.addEventListener("visibilitychange", () => { const c = AU.ctx; if (c) (document.hidden ? c.suspend() : c.resume()).catch(() => {}); });
 function tone(f1, f2, dur, type = "sine", vol = 0.08, when = 0, lp = 0, lfoF = 0, lfoD = 0, att = 0.005, out) {
   const ctx = AU.ctx; if (!ctx) return;
   try {
@@ -3612,7 +3614,15 @@ const VOICES = {
   baa: v => tone(430, 380, 0.6, "sawtooth", 0.07 * v, 0, 1500, 26, 30, 0.04),
   baa2: v => tone(560, 470, 0.45, "sawtooth", 0.07 * v, 0, 1700, 32, 40, 0.03),
   quack: v => { const t = AU.ctx.currentTime; tone(640, 470, 0.14, "square", 0.05 * v, t, 1200); tone(620, 450, 0.14, "square", 0.05 * v, t + 0.18, 1200); },
-  heehaw: v => { const t = AU.ctx.currentTime; for (let k = 0; k < 2; k++) { tone(820, 720, 0.28, "sawtooth", 0.06 * v, t + k * 0.62, 1600); tone(340, 290, 0.3, "sawtooth", 0.07 * v, t + k * 0.62 + 0.3, 900); } }
+  heehaw: v => { const t = AU.ctx.currentTime; for (let k = 0; k < 2; k++) { tone(820, 720, 0.28, "sawtooth", 0.06 * v, t + k * 0.62, 1600); tone(340, 290, 0.3, "sawtooth", 0.07 * v, t + k * 0.62 + 0.3, 900); } },
+  kisne: v => { v *= 1.25; const t = AU.ctx.currentTime; tone(620, 980, 0.2, "sawtooth", 0.045 * v, t, 1900, 15, 60, 0.03); tone(980, 420, 0.75, "sawtooth", 0.055 * v, t + 0.17, 1800, 15, 95, 0.03); noiseHit(0.22, 0.035 * v, 900, 1, t + 0.95); },
+  miyav: v => { v *= 1.35; const t = AU.ctx.currentTime; tone(520, 860, 0.2, "sawtooth", 0.04 * v, t, 1500, 0, 0, 0.05); tone(850, 460, 0.42, "sawtooth", 0.05 * v, t + 0.17, 1400, 6, 12, 0.04); },
+  otus: v => { v *= 1.35; const t = AU.ctx.currentTime; [[500, 540, 0.12, 0], [640, 660, 0.12, 0.15], [760, 790, 0.17, 0.3], [820, 560, 0.75, 0.5]].forEach(([a, b, d, g]) => { tone(a, b, d, "sawtooth", 0.045 * v, t + g, 2300, 9, 14, 0.02); tone(a * 2, b * 2, d, "square", 0.012 * v, t + g, 3000, 9, 20, 0.02); }); },
+  cik: v => { v *= 1.5; const t = AU.ctx.currentTime; for (let k = 0; k < 7; k++) tone(rand(1500, 1750), 2100, 0.035, "square", 0.022 * v, t + k * 0.062, 3400); tone(1500, 2300, 0.13, "triangle", 0.045 * v, t + 0.47); },
+  hifla: v => { v *= 1.7; const t = AU.ctx.currentTime; for (let k = 0; k < 4; k++) noiseHit(0.07, 0.06 * v, 1500 + k * 180, 2.2, t + k * 0.095); tone(1100, 1500, 0.11, "triangle", 0.045 * v, t + 0.42); },
+  bogur: v => { tone(112, 82, 1.15, "sawtooth", 0.1 * v, 0, 430, 4, 4, 0.14); tone(225, 165, 1, "square", 0.018 * v, 0, 700, 4, 7, 0.14); },
+  homur: v => { const t = AU.ctx.currentTime; tone(210, 150, 0.32, "triangle", 0.09 * v, t, 900, 11, 18, 0.05); tone(190, 235, 0.42, "triangle", 0.08 * v, t + 0.36, 900, 11, 16, 0.05); },
+  vik: v => { v *= 1.2; const t = AU.ctx.currentTime; for (const [k, f] of [[0, 2500], [0.085, 2900], [0.2, 2700], [0.27, 3300]]) tone(f, f * 1.18, 0.055, "sine", 0.045 * v, t + k); }
 };
 const CRITTER_VOICE = { chicken: "cluck", cow: "moo", sheep: "baa", goat: "baa2" };
 const sfx = {
@@ -3624,7 +3634,7 @@ const sfx = {
   trick() { tone(500, 1200, 0.2, "triangle", 0.06); },
   scrape(v) { if (AU.scrapeT > 0) return; AU.scrapeT = 0.09; noiseHit(0.12, Math.min(0.12, 0.03 + v * 0.003), rand(2200, 3200), 2); },
   bump(v) { tone(140, 70, 0.14, "square", Math.min(0.1, 0.03 + v * 0.005), 0, 600); noiseHit(0.1, Math.min(0.1, 0.02 + v * 0.004), 900, 1); },
-  roll() { const t = AU.ctx ? AU.ctx.currentTime : 0; for (let k = 0; k < 6; k++) tone(600 + k * 90, 600 + k * 90, 0.05, "square", 0.025, t + k * 0.13, 2400); tone(900, 1400, 0.16, "triangle", 0.06, t + 0.85); },
+  roll() { const t = AU.ctx ? AU.ctx.currentTime : 0; for (let k = 0; k < 6; k++) tone(600 + k * 90, 600 + k * 90, 0.05, "square", 0.025, t + k * 0.13, 2400); },
   coin(n) { tone(880 + n * 30, 1320 + n * 30, 0.09, "sine", 0.03); }, breakFence() { noiseHit(0.16, 0.06, 1100, 1); tone(180, 90, 0.1, "triangle", 0.05); },
   crate() { tone(700, 1200, 0.12, "triangle", 0.06); noiseHit(0.12, 0.05, 1800, 1); },
   use(it) { if (it === "biber") { tone(200, 1100, 0.5, "sawtooth", 0.06, 0, 2500); noiseHit(0.6, 0.08, 700, 0.6); } else if (it === "sut") { tone(500, 900, 0.3, "sine", 0.06); tone(750, 1300, 0.3, "sine", 0.04, AU.ctx ? AU.ctx.currentTime + 0.08 : 0); } else if (it === "havuc") { [660, 880, 1175].forEach((f, n) => tone(f, f * 1.02, 0.14, "triangle", 0.05, AU.ctx ? AU.ctx.currentTime + n * 0.07 : 0)); noiseHit(0.5, 0.05, 900, 0.7); } else if (it === "dev") tone(110, 330, 0.5, "sawtooth", 0.05, 0, 900); else if (it === "gorunmez") { tone(1200, 500, 0.4, "sine", 0.045); tone(1500, 700, 0.4, "sine", 0.025); } else if (it === "kasirga") sfx.ruzgar(1); else if (it === "devyumurta") tone(150, 90, 0.3, "triangle", 0.08); else if (it === "buz") tone(1300, 1900, 0.14, "sine", 0.045); else if (it === "bulut") { tone(420, 300, 0.25, "sine", 0.05); noiseHit(0.3, 0.03, 2600, 0.6); } else if (it === "horozciglik") {} else if (it === "camur" || it === "saman" || it === "muz" || it === "bal") tone(240, 150, 0.15, "triangle", 0.06); else tone(520, 300, 0.12, "square", 0.05, 0, 1800); },
@@ -3641,49 +3651,184 @@ const sfx = {
   land() { tone(140, 70, 0.15, "square", 0.06, 0, 700); noiseHit(0.15, 0.06, 500, 1); },
   lamp(go) { tone(go ? 880 : 440, go ? 880 : 440, go ? 0.5 : 0.18, "square", 0.06, 0, 2500); },
   lastLap() { const t = AU.ctx ? AU.ctx.currentTime : 0; [523, 659, 784, 1046].forEach((f, k) => tone(f, f, 0.14, "square", 0.04, t + k * 0.1, 2400)); },
-  finish(r) { const t = AU.ctx ? AU.ctx.currentTime : 0; const notes = r <= 3 ? [523, 659, 784, 1046, 784, 1046] : [392, 349, 330, 262]; notes.forEach((f, k) => tone(f, f, 0.22, "triangle", 0.07, t + k * 0.14)); }
+finish(r) {
+    const c = AU.ctx; if (!c) return; const t = c.currentTime + 0.02, o = AU.sfxG, c1 = (ad, l, v) => l.forEach(([n, b, u]) => CALGI[ad](c, o, hzM(n), t + b, u, v)); MUZ.kis = t + (r === 1 ? 2.7 : r <= 3 ? 1.6 : 1.8);
+    if (r === 1) { c1("pirinc", [[67, 0, 0.11], [67, 0.14, 0.11], [67, 0.28, 0.11], [72, 0.42, 0.34], [69, 0.8, 0.16], [74, 0.98, 0.16], [76, 1.16, 1.1]], 0.13); c1("pirinc", [[64, 0.42, 0.34], [65, 0.8, 0.16], [71, 0.98, 0.16], [72, 1.16, 1.1], [67, 1.16, 1.1], [48, 0.42, 0.34], [43, 0.98, 0.16], [48, 1.16, 1.1]], 0.075); for (const b of [0.42, 0.98, 1.16]) VURMA.trampet(c, o, t + b, 0.09); noiseHit(1, 0.03, 6500, 0.6, t + 1.16); }
+    else if (r <= 3) { c1("pirinc", [[67, 0, 0.12], [71, 0.15, 0.12], [74, 0.3, 0.12], [79, 0.45, 0.6]], 0.1); c1("marimba", [[79, 0.45, 0.4], [83, 0.57, 0.4], [86, 0.69, 0.5]], 0.09); }
+    else { c1("klarnet", [[64, 0, 0.24], [63, 0.29, 0.24], [62, 0.58, 0.24], [61, 0.87, 0.75]], 0.13); c1("tuba", [[45, 0, 0.24], [44, 0.29, 0.24], [43, 0.58, 0.24], [42, 0.87, 0.5]], 0.11); }
+  },
+  gecis(ileri) { const t = AU.ctx ? AU.ctx.currentTime : 0; noiseHit(0.16, 0.018, ileri ? 1500 : 900, 0.8); (ileri ? [659, 988] : [784, 523]).forEach((f, k) => tone(f, f, 0.1, "triangle", 0.032, t + k * 0.06)); },
+  basla() { const t = AU.ctx ? AU.ctx.currentTime : 0; [523, 659, 784, 1046].forEach((f, k) => tone(f, f, 0.13, "triangle", 0.034, t + k * 0.055)); noiseHit(0.4, 0.022, 1100, 0.7); },
+  esya(it) { const t = AU.ctx ? AU.ctx.currentTime : 0, l = { biber: [784, 1175, 1568], havuc: [659, 988, 1319], sut: [587, 784, 988], altin: [988, 1319, 1976] }[it] || [698, 880, 1175]; l.forEach((f, k) => { tone(f, f, 0.16, "triangle", 0.045, t + k * 0.065); tone(f * 2, f * 2, 0.1, "sine", 0.014, t + k * 0.065); }); },
+  tezahurat(v = 1, p = 0) { const c = AU.ctx; if (!c || !AU.tez || AU.cosT > 0) return; AU.cosT = 1.6; AU.cos = 1; const s = c.createBufferSource(), g = c.createGain(); s.buffer = AU.tez[1]; s.playbackRate.value = rand(0.93, 1.09); g.gain.value = 0.5 * v; s.connect(g); if (p && c.createStereoPanner) { const y = c.createStereoPanner(); y.pan.value = p; g.connect(y); y.connect(AU.sfxG); } else g.connect(AU.sfxG); s.start(); },
+  fisek() { tone(rand(420, 560), rand(1500, 1900), 0.75, "sine", 0.012, 0, 0, 23, 30, 0.06); noiseHit(0.7, 0.012, 2600, 0.8); },
+  patla(v = 1) { if (!AU.ctx) return; const t = AU.ctx.currentTime + 0.09; tone(120, 38, 0.42, "sine", 0.1 * v, t); noiseHit(0.5, 0.11 * v, 260, 0.6, t); for (let k = 0; k < 9; k++) noiseHit(0.03, 0.02 * v, rand(3000, 6500), 1.4, t + 0.22 + Math.random() * 0.75); }
 };
 for (const k of ["sfx", "mus"]) if (!(AU[k] in SESK)) AU[k] = "1";
 function setSfx(v) { AU.sfx = v; store.set("ciftlik-ses", v); if (AU.sfxG) AU.sfxG.gain.value = 0.35 * SESK[v]; syncSettings(); }
 function setMus(v) { AU.mus = v; store.set("ciftlik-muzik", v); if (AU.musG) AU.musG.gain.value = 0.3 * SESK[v]; syncSettings(); }
 
-function audioUpdate(dt) {
-  AU.voiceT = Math.max(0, AU.voiceT - dt); AU.scrapeT = Math.max(0, (AU.scrapeT || 0) - dt);
-  const ctx = AU.ctx; if (!ctx) return;
-  const t = ctx.currentTime, live = player && (st.mode === "race" || st.mode === "count" || st.mode === "results");
-  if (AU.eng) AU.eng.forEach((e, n) => {
-    const p = insanlar[n], on = live && !!p && !(iki && p.finished !== null), sp = on ? Math.abs(p.speed) : 0, boost = on && (p.nosT > 0 || p.boostT > 0);
-    const gear = sp / 11, frac = gear - Math.floor(gear);
-    const f = (on ? 48 + sp * 2.4 + frac * 30 + (boost ? 35 : 0) : 40) * (n ? 1.12 : 1);
-    e.o1.frequency.setTargetAtTime(f, t, 0.05); e.o2.frequency.setTargetAtTime(f * 1.01, t, 0.05);
-    e.f.frequency.setTargetAtTime(on ? 500 + sp * 30 + (boost ? 900 : 0) : 300, t, 0.08);
-    e.g.gain.setTargetAtTime(on && st.mode !== "results" ? (0.035 + Math.min(0.03, sp * 0.001) + (boost ? 0.015 : 0)) * (iki ? 0.32 : 0.5) : 0, t, 0.1);
-  });
-  if (AU.drift) {
-    let g = 0, fr = 500; if (live) for (const p of insanlar) {
-      const on = p.air <= 0.05 && (p.drift || (Math.abs(p.speed) > 10 && roadDist(p) > W / 2 + 1.2)), sf = on ? null : surfOf(p), roll = sf && p.air <= 0.05 && st.mode !== "results" ? sf.noise * Math.min(1, Math.abs(p.speed) / 32) : 0;
-      const v = on ? 0.0175 : roll; if (v >= g) { g = v; fr = sf ? sf.freq : 500; }
-      if (roll && sf.knock) { p.knock = (p.knock || 0) + Math.abs(p.speed) * dt; if (p.knock > sf.knock) { p.knock = 0; noiseHit(0.045, 0.03, 240, 2); } }
-    }
-    AU.drift.g.gain.setTargetAtTime(g, t, 0.08); AU.drift.bf.frequency.setTargetAtTime(fr, t, 0.1);
-  }
-  if (AU.mus === "0") { AU.next = t + 0.1; return; }
-  if (AU.next < t - 0.3) AU.next = t + 0.05;
-  const stepDur = st.mode === "race" ? 0.2 : 0.23;
-  while (AU.next < t + 0.25) { musicStep(AU.step, AU.next, stepDur); AU.next += stepDur; AU.step = (AU.step + 1) % 64; }
+const MOTOR = {
+  egg: { f: 1.25, a: "triangle", b: "square", r: 0.5, lp: 900, q: 2, pt: 9, pd: 0.3, g: 1 }, jeep: { f: 0.86, a: "sawtooth", b: "square", r: 0.5, lp: 520, q: 3, pt: 0, pd: 0, g: 1 }, milk: { f: 0.6, a: "square", b: "sawtooth", r: 0.5, lp: 420, q: 4, pt: 7, pd: 0.7, g: 1 }, carrot: { f: 1.32, a: "sawtooth", b: "sawtooth", r: 1.01, lp: 880, q: 3, pt: 0, pd: 0, g: 1.35 },
+  buggy: { f: 1.05, a: "sawtooth", b: "square", r: 0.5, lp: 640, q: 5, pt: 14, pd: 0.4, g: 1 }, cloud: { f: 0.95, a: "sine", b: "triangle", r: 2, lp: 1200, q: 1, pt: 3, pd: 0.25, g: 1.13 }, boat: { f: 0.72, a: "square", b: "sawtooth", r: 0.5, lp: 460, q: 5, pt: 11, pd: 0.6, g: 1 }, wagon: { f: 0.7, a: "triangle", b: "square", r: 0.5, lp: 500, q: 2, pt: 5, pd: 0.55, g: 1 },
+  burr: { f: 1.15, a: "sawtooth", b: "triangle", r: 0.75, lp: 620, q: 6, pt: 0, pd: 0, g: 1.3 }, royal: { f: 0.8, a: "sawtooth", b: "sawtooth", r: 1.5, lp: 600, q: 2, pt: 0, pd: 0, g: 1.4 }, nut: { f: 1.45, a: "square", b: "triangle", r: 0.5, lp: 800, q: 4, pt: 18, pd: 0.4, g: 1 }, sport: { f: 1.2, a: "sawtooth", b: "sawtooth", r: 2.005, lp: 1000, q: 4, pt: 0, pd: 0, g: 1.3 },
+  yarn: { f: 1.1, a: "triangle", b: "sine", r: 1.5, lp: 1100, q: 1.5, pt: 6, pd: 0.25, g: 1.13 }, truck: { f: 0.52, a: "sawtooth", b: "square", r: 0.5, lp: 380, q: 4, pt: 8, pd: 0.45, g: 1 }, shell: { f: 0.66, a: "triangle", b: "sawtooth", r: 0.5, lp: 420, q: 2, pt: 4, pd: 0.35, g: 1.3 }, cheese: { f: 1.7, a: "square", b: "square", r: 0.5, lp: 850, q: 3, pt: 22, pd: 0.45, g: 0.84 }
+};
+function motorSes(e, k, t, v) {
+  const M = MOTOR[k.ch.kart] || MOTOR.jeep, sp = Math.abs(k.speed), boost = k.nosT > 0 || k.boostT > 0, gear = sp / 11, f = (48 + sp * 2.4 + (gear - Math.floor(gear)) * 30 + (boost ? 35 : 0)) * M.f;
+  if (e.tip !== k.ch.kart) { e.tip = k.ch.kart; e.o1.type = M.a; e.o2.type = M.b; e.f.Q.value = M.q; e.ld.gain.value = M.pd / 2; }
+  e.o1.frequency.setTargetAtTime(f, t, 0.05); e.o2.frequency.setTargetAtTime(f * M.r * 1.004, t, 0.05); e.l.frequency.setTargetAtTime(M.pt * (1 + sp * 0.05), t, 0.08); e.f.frequency.setTargetAtTime(M.lp + sp * M.lp * 0.055 + (boost ? M.lp * 1.5 : 0), t, 0.08);
+  e.g.gain.setTargetAtTime((0.035 + Math.min(0.03, sp * 0.001) + (boost ? 0.015 : 0)) * M.g * v, t, 0.1);
 }
-const MEL = [7, null, 4, 7, 9, 7, 4, null, 5, null, 9, 5, 4, 2, 0, null, 2, null, 4, 2, 7, null, 11, 9, 7, null, 4, 2, 0, null, null, null,
-  7, null, 4, 7, 12, 11, 9, null, 9, null, 5, 9, 11, 9, 7, null, 5, 4, 2, null, 7, null, 11, 12, 11, 9, 7, 2, 0, null, null, null];
-const CHORDS = [[0, 4, 7], [5, 9, 12], [0, 4, 7], [7, 11, 14], [0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]];
-function musicStep(i, when, d) {
-  const out = AU.musG, ch = CHORDS[Math.floor(i / 8)], G2 = 98, G4 = 392, hz = (b, s) => b * Math.pow(2, s / 12);
-  if (i % 2 === 0) tone(hz(G2, ch[0] + (i % 4 === 2 ? 7 : 0)), hz(G2, ch[0] + (i % 4 === 2 ? 7 : 0)), d * 1.6, "triangle", 0.16, when, 900, 0, 0, 0.005, out);
-  else for (const s of ch) tone(hz(G2 * 2, s), hz(G2 * 2, s), d * 0.6, "square", 0.022, when, 1400, 0, 0, 0.005, out);
-  const m = MEL[i]; if (m !== null) { tone(hz(G4, m), hz(G4, m), d * 1.7, "triangle", 0.12, when, 3200, 0, 0, 0.004, out); tone(hz(G4 * 2, m), hz(G4 * 2, m), d * 0.8, "sine", 0.03, when, 0, 0, 0, 0.004, out); }
-  if (i % 2 === 1) noiseHit(0.05, 0.03, 7000, 1, when, out);
-  if (i % 8 === 0) noiseHit(0.12, 0.05, 160, 1, when, out);
+const sagSol = (p, x, z) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1; return clamp((-dx * Math.cos(p.h) + dz * Math.sin(p.h)) / d, -1, 1) * 0.7; };
+function kalabalik(dt) {
+  AU.kalT -= dt; if (AU.kalT > 0) return AU.kalN; AU.kalT = 0.2; const c = world && world.anim && world.anim.crowd, l = c && c.list; if (!l || !l.length) return AU.kalN = 0; if (st.pod) { AU.kalY = 0; return AU.kalN = 0.8; }
+  let en = 1e9, b = null; for (const p of insanlar) for (let i = 0; i < l.length; i += 5) { const d = Math.hypot(l[i].x - p.x, l[i].z - p.z, (l[i].y - p.gy) * 2); if (d < en) { en = d; b = [p, l[i]]; } } AU.kalY = b && !iki ? sagSol(b[0], b[1].x, b[1].z) * Math.min(1, en / 14) : 0; return AU.kalN = Math.pow(clamp(1 - (en - 8) / 62, 0, 1), 1.6);
+}
+function audioUpdate(dt) {
+  AU.voiceT = Math.max(0, AU.voiceT - dt); AU.scrapeT = Math.max(0, (AU.scrapeT || 0) - dt); AU.cosT = Math.max(0, AU.cosT - dt); AU.cos = Math.max(0, AU.cos - dt * 0.4);
+  const ctx = AU.ctx; if (!ctx || !AU.eng) return;
+  const t = ctx.currentTime, live = player && (st.mode === "race" || st.mode === "count" || st.mode === "results"), yar = live && st.mode !== "results", acikK = insanlar.filter(p => !p.elendi && !(iki && p.finished !== null));
+  let ikinci = null, iv = 0; if (yar && !iki && player && !player.elendi) { let d = 24; for (const k of karts) if (k !== player && !k.elendi && k.g.visible) { const q = Math.hypot(k.x - player.x, k.z - player.z); if (q < d) { d = q; ikinci = k; } } iv = 0.2 * Math.pow(1 - d / 24, 1.5); if (ikinci && AU.eng[1].pan) AU.eng[1].pan.setTargetAtTime(sagSol(player, ikinci.x, ikinci.z), t, 0.12); }
+  AU.eng.forEach((e, n) => { const k = iki ? insanlar[n] : n ? ikinci : player; if (yar && k && (n && !iki || acikK.includes(k))) motorSes(e, k, t, iki ? 0.32 : n ? iv : 0.5); else e.g.gain.setTargetAtTime(0, t, 0.1); });
+  let g = 0, fr = 500, ciy = 0, ruz = 0, hz = 0, alev = 0;
+  if (live) for (const p of acikK) {
+    const yer = p.air <= 0.05, sp = Math.abs(p.speed), dis = sp > 10 && !world.arena && roadDist(p) > W / 2 + 1.2, sf = surfOf(p), sert = sf === SURF.asfalt || sf === SURF.tas || sf === SURF.tahta, kay = yer && p.drift, v = !yer ? 0 : dis ? 0.0175 : kay ? (sert ? 0.006 : 0.0175) : st.mode !== "results" ? sf.noise * Math.min(1, sp / 32) : 0;
+    if (v >= g) { g = v; fr = dis ? 500 : kay && !sert ? Math.min(1400, sf.freq * 1.2) : sf.freq; } if (kay && sert && !dis) ciy = Math.max(ciy, 0.02 + Math.min(0.012, (p.driftLvl || 0) * 0.004)); if (yar) { ruz = Math.max(ruz, Math.pow(clamp((sp - 12) / 34, 0, 1.2), 2) * (yer ? 1 : 1.7)); hz = Math.max(hz, sp); if (p.nosT > 0) alev = 1; }
+    if (v && !dis && !kay && sf.knock) { p.knock = (p.knock || 0) + sp * dt; if (p.knock > sf.knock) { p.knock = 0; noiseHit(0.045, 0.03, 240, 2); } }
+  }
+  const ay = (d, v, f, s = 0.09) => { d.g.gain.setTargetAtTime(v, t, s); if (f) d.bf.frequency.setTargetAtTime(f, t, 0.1); };
+  ay(AU.drift, g, fr); ay(AU.ciy, ciy * 1.6, 1050 + Math.sin(st.time * 17) * 60 + hz * 6, 0.05); ay(AU.ruz, ruz * 0.02, 300 + hz * 11, 0.2); ay(AU.alev, alev * 0.028, 0, 0.12);
+  const kl = live || st.pod ? kalabalik(dt) : 0; AU.kal.gain.setTargetAtTime(kl * (0.16 + AU.cos * 0.2), t, 0.25); if (AU.kalP) AU.kalP.setTargetAtTime(AU.kalY || 0, t, 0.2);
+  if (yar && st.mode === "race") for (const p of acikK) { const q = rankOf(p); if (p.sesS && q < p.sesS && q <= 3 && kl > 0.25) sfx.tezahurat(0.35 + kl * 0.35, AU.kalY); p.sesS = q; }
+  muzikTick();
 }
 
+const DIZI = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], mix: [0, 2, 4, 5, 7, 9, 10], hmin: [0, 2, 3, 5, 7, 8, 11], hic: [0, 1, 4, 5, 7, 8, 10] };
+const SARKI = {
+  menu: { d: 0.225, k: 67, s: "maj", ca: "0304", ce: "40", cb: "0340", a: "4.24742.5.357.5.4.24210.1.2.4...", e: "6.4.1.2.0...0...", b: "7.5.4.245.7.5.3.6.4.1.467.4.2...", l: "marimba", l2: "flut", c: "gitar", b0: "tahta", cs: "off", bs: "bc", dr: ["x.......", "", "", ".x.x.x.x"], y: 0.16 },
+  p0: { d: 0.188, k: 67, s: "maj", ca: "0304", ce: "40", cb: "3034", a: "4.2474.25.357.5342457-546-4-1-..", e: "64164-210-2-0-..", b: "7-75353-4-42420-5-53575-6-4-1-2-", l: "banjo", l2: "keman", c: "gitar", b0: "tahta", cs: "off", bs: "bc", dr: ["x...x...", "..x...x.", "xxxxxxxx", ""], y: 0.12 },
+  p1: { d: 0.205, k: 65, s: "maj", ca: "0534", ce: "30", cb: "3034", a: "0-2.4-2.5-4.2-0.3-5.7-5.6-4.1-2.", e: "3.5.7.534-2-0-..", b: "7-75353-4-42420-5-53575-6-4-1-2-", l: "keman", l2: "gitar", c: "gitar", b0: "tahta", cs: "str", bs: "walk", dr: ["x...x...", "..x...x.", "x.xxx.xx", ""], sw: 0.14, y: 0.14 },
+  p2: { d: 0.17, k: 62, s: "maj", ca: "0044", ce: "40", cb: "3040", a: "4-24202-47426-46418-6864", e: "6-54647--4-.", b: "5-55354-44246-61412-42--", l: "akordeon", l2: "flut", c: "akordeon2", b0: "tuba", cs: "off", bs: "bc", dr: ["x.....", "", "..x..x", ""], y: 0.16, f: "AEAEBE" },
+  p3: { d: 0.192, k: 65, s: "maj", ca: "0340", ce: "40", cb: "5304", a: "4.42.4245.53.5356.64.6467-5.4-2.", e: "1.14.6410-2-0-..", b: "7-.5-.2-7-.5-.3-4-.2-.0-1-.4-.6-", l: "marimba", l2: "flut", c: "gitar", b0: "tahta", cs: "stab", bs: "tres", dr: ["x...x...", "", "xxxxxxxx", "x..x..x."], y: 0.14 },
+  p4: { d: 0.215, k: 63, s: "maj", ca: "0534", ce: "40", cb: "3425", a: "4---2-4-5---2-4-5---3-5-4---1-2-", e: "6---8-6-7---4---", b: "7-5-7-9-8-6-8-a-9-6-4-6-9-7-5-4-", l: "flut", l2: "cam", c: "arp", b0: "tahta", cs: "arp", bs: "rf", dr: ["x...x...", "....x...", "x.x.x.x.", ""], y: 0.26 },
+  p5: { d: 0.158, k: 69, s: "mix", ca: "0060", ce: "60", cb: "0630", a: "4240244247543136134-2420", e: "6313610-42--", b: "7-77456-66345-55754-20--", l: "keman", l2: "flut", c: "gitar", b0: "tahta", cs: "off", bs: "bc", dr: ["x..x..", "", "x.xx.x", "..x..x"], y: 0.14, f: "AEAEBE" },
+  p6: { d: 0.2, k: 72, s: "maj", ca: "0314", ce: "40", cb: "5234", a: "7.4.2.4.7.5.3.5.8.5.3.5.8.6.4.6.", e: "6.6545.12-0-0-..", b: "9-7-5-7-9-6-4-6-7-5-3-5-6-8-b-8-", l: "celesta", l2: "flut", c: "arp", b0: "tahta", cs: "off", bs: "bc", dr: ["x...x...", "", "", "xxxxxxxx"], pk: "zil", y: 0.3 },
+  p7: { d: 0.18, k: 69, s: "min", ca: "0560", ce: "40", cb: "2654", a: "0.024-205.542-026.631-134-2-0-..", e: "4-6-8-6-7---7-..", b: "9--69-b-8--6a-8-7--59-7-8--6b-8-", l: "islik", l2: "gitar", c: "gitar", b0: "tahta", cs: "str", bs: "gal", dr: ["x...x...", "..x...x.", "x.xxx.xx", ""], y: 0.26 },
+  p8: { d: 0.17, k: 62, s: "hmin", ca: "0340", ce: "40", cb: "5314", a: "0101242034345753454568647-4-2-0-", e: "6.4.1.4.0.2.0...", b: "9-875-757-573-538-535-356-414-64", l: "klarnet", l2: "keman", c: "pizz", b0: "tuba", cs: "off", bs: "bc", dr: ["x...x...", "", "xxxxxxxx", "..x...x."], y: 0.14 },
+  p9: { d: 0.2, k: 67, s: "dor", ca: "0030", ce: "60", cb: "2633", a: "0..20.424..20.z03..53.754-.2.0..", e: "6..86.a87.4.0...", b: "4-4-6-4-6-6-8-6-7-7-a-7-a-7-5-3-", l: "klav", l2: "pirinc", c: "klav", b0: "synbas", cs: "stab", bs: "funk", dr: ["x..x..x.", "..x...x.", "xxxxxxxx", ""], y: 0.1 },
+  p10: { d: 0.196, k: 65, s: "maj", ca: "0453", ce: "40", cb: "5304", a: "0--42-4-4--86-8-7--97-5-5--75-3-", e: "4-6-8-6-7-------", b: "9---7-9-a---7-5-b---9-7-b---8-6-", l: "pirinc", l2: "flut", c: "yayli", b0: "tuba", cs: "arp", bs: "sek", dr: ["x...x.x.", "..x...x.", "x.x.x.x.", ""], y: 0.24 },
+  p11: { d: 0.165, k: 64, s: "hic", ca: "0101", ce: "10", cb: "3131", a: "0.0.2.101.1.3.214.4.2.105-3-1-3-", e: "5.53.3130-.4-.0-", b: "7-5-3-5-8-5-3-5-a-7-5-7-8-5-3-1-", l: "gitarE", l2: "pirinc", c: "gitarE2", b0: "synbas", cs: "stab", bs: "sek", dr: ["x.x.x.x.", "..x...x.", "xxxxxxxx", ""], y: 0.16 },
+  p12: { d: 0.186, k: 72, s: "hmin", ca: "0034", ce: "40", cb: "5304", a: "0-24207-42405-30356-4141", e: "6--8--7--0--", b: "9--7--a--7--9--b--b--8-6", l: "org", l2: "teremin", c: "pizz", b0: "tuba", cs: "off", bs: "bc", dr: ["x.....", "", "", "..x..x"], y: 0.34, f: "AEAEBE" },
+  p13: { d: 0.205, k: 69, s: "dor", ca: "0030", ce: "40", cb: "3300", a: "0.23420.4.23020.3.57535.4-2-0-z-", e: "4.64146.0---0...", b: "7-75.5-7a-75.5-37-42.2-44-20.0--", l: "mizika", l2: "gitar", c: "gitar", b0: "tahta", cs: "str", bs: "walk", dr: ["x...x...", "..x...x.", "x.xxx.xx", ""], sw: 0.3, y: 0.2 },
+  p14: { d: 0.18, k: 66, s: "min", ca: "0526", ce: "60", cb: "5600", a: "4727472457275725694969466a868a68", e: "6-8-a-8-9-7-4-7-", b: "9---9-7-8---8-6-7---9-b-b-9-7-4-", l: "synt", l2: "chip", c: "pad", b0: "synbas", cs: "pad", bs: "sek", dr: ["x.x.x.x.", "..x...x.", ".x.x.x.x", ""], y: 0.24 },
+  p15: { d: 0.176, k: 71, s: "dor", ca: "0630", ce: "60", cb: "2630", a: "4-34-203-13-1z3-53-574-20---", e: "6-31-3-0-20---", b: "9-69-b-8-68-a-7-57-5-4-24---", l: "saz", l2: "flut", c: "pad", b0: "tahta", cs: "pad", bs: "bc", dr: ["x..x...", "", "", "x.xx.x."], pk: "darbuka", y: 0.3 },
+  arena0: { d: 0.17, k: 67, s: "maj", ca: "0034", ce: "40", cb: "0340", a: "02424542024745423575787568646421", e: "4.6.8.6.7.7.7...", b: "9-979-7-a-a7a-7-b-b8b-8-9-7-4-2-", l: "keman", l2: "banjo", c: "gitar", b0: "tahta", cs: "off", bs: "bc", dr: ["x...x...", "..x...x.", "xxxxxxxx", ""], y: 0.12 },
+  arena1: { d: 0.186, k: 70, s: "maj", ca: "0234", ce: "40", cb: "5314", a: "4.7.4.2.4.6.4.2.5.7.5.3.4.6.8.6.", e: "1.4.6.4.2.4.7...", b: "9.9.7.5.7.7.5.3.8.8.5.3.6.6.8.b.", l: "cam", l2: "celesta", c: "pizz", b0: "synbas", cs: "off", bs: "tres", dr: ["x...x...", "..x...x.", "x.x.x.x.", "xxxxxxxx"], pk: "zil", y: 0.28 },
+  arena2: { d: 0.172, k: 60, s: "min", ca: "0056", ce: "60", cb: "3056", a: "0.7.4.2.0.7.4.9.5.7.9.7.6.8.a.8.", e: "a.8.6.3.7.0.0...", b: "a-7-5-7-9-7-4-7-9-7-5-7-8-6-3-6-", l: "chip", l2: "synt", c: "synt2", b0: "synbas", cs: "stab", bs: "sek", dr: ["x.x.x.x.", "..x...x.", "xxxxxxxx", ""], y: 0.16 },
+  zafer: { d: 0.2, k: 60, s: "maj", ca: "0304", ce: "40", cb: "3034", a: "4.4447-47.7775-79.9997-9b---b---", e: "8.8.b.8.7-7-7---", b: "a---7-a-9---7-4-7---5-7-8---6-4-", l: "pirinc", l2: "flut", c: "yayli", b0: "tuba", cs: "stab", bs: "bc", dr: ["x...x...", "..x...x.", "x.x.x.x.", ""], y: 0.26 }
+};
+const DRC = { z: -1, y: -2, x: -3, w: -4, a: 10, b: 11, c: 12 }, hzM = m => 440 * Math.pow(2, (m - 69) / 12), dereceM = (S, g) => { const D = DIZI[S.s], o = Math.floor(g / 7); return S.k + o * 12 + D[g - o * 7]; };
+const zarf = (c, t, a, v, d, son = 0.0001) => { const g = c.createGain(), p = g.gain; p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(v, t + a); p.exponentialRampToValueAtTime(Math.max(son, 0.0001), t + Math.max(a + 0.01, d)); return g; }, tut = (c, t, a, v, d, r) => { const g = c.createGain(), p = g.gain; p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(v, t + a); p.setValueAtTime(v, Math.max(t + a, t + d)); p.linearRampToValueAtTime(0.0001, Math.max(t + a, t + d) + r); return g; };
+const osil = (c, tip, f, t, s, out, det = 0) => { const o = c.createOscillator(); o.type = tip; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det; o.connect(out); o.start(t); o.stop(t + s); return o; }, suzgec = (c, tip, f, q, out) => { const b = c.createBiquadFilter(); b.type = tip; b.frequency.value = f; b.Q.value = q; b.connect(out); return b; }, titre = (c, o, f, dr, t, s, gec = 0.12) => { const l = c.createOscillator(), g = c.createGain(); l.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(dr, t + gec + 0.1); l.connect(g); for (const q of [].concat(o)) g.connect(q.frequency); l.start(t); l.stop(t + s); };
+const TEL = new Map(); let gurB = null; const gurultu = c => { if (!gurB) { gurB = c.createBuffer(1, 32000, 32000); const d = gurB.getChannelData(0); for (let i = 0; i < 32000; i++) d[i] = Math.random() * 2 - 1; } return gurB; };
+function telCal(c, out, f, t, d, v, par, sus, don = 0.5) {
+  const sr = c.sampleRate, N = Math.max(8, Math.round(sr / f)), key = [N, par, sus, sr].join(); let b = TEL.get(key);
+  if (!b) { const n = Math.floor(sr * Math.min(1.6, sus * 2.2)), r = new Float32Array(N); let y = 0; for (let i = 0; i < N; i++) { y += (Math.random() * 2 - 1 - y) * par; r[i] = y; } let m = 0; for (const q of r) m += q / N; for (let i = 0; i < N; i++) r[i] -= m; const h = Math.floor(N * 0.18) || 1, e = r.slice(); for (let i = 0; i < N; i++) r[i] = e[i] - e[(i + h) % N] * 0.7; b = c.createBuffer(1, n, sr); const D = b.getChannelData(0), k = Math.pow(0.001, N / sr / sus); let p = 0; for (let i = 0; i < n; i++) { const a = r[i % N], b = r[(i + 1) % N]; D[i] = a; r[i % N] = (a * don + b * (1 - don)) * k; p = Math.max(p, Math.abs(a)); } for (let i = 0; i < n; i++) D[i] *= Math.min(1, (n - i) / 800) / p; if (TEL.size > 90) TEL.clear(); TEL.set(key, b); }
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = f * (N - 1 + don) / sr; g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.12); s.connect(g); g.connect(out); s.start(t); s.stop(t + d + 0.14);
+}
+const gurCal = (c, out, t, d, v, tip, f, q) => { const s = c.createBufferSource(), g = zarf(c, t, 0.002, v, d); s.buffer = gurultu(c); const u = suzgec(c, tip, f, q, g); g.connect(out); s.connect(u); s.start(t, (t * 7.31) % 0.6); s.stop(t + d + 0.02); };
+const CALGI = {
+  banjo: (c, o, f, t, d, v) => telCal(c, o, f, t, Math.min(d, 0.5), v * 1.1, 0.95, 0.55), gitar: (c, o, f, t, d, v) => telCal(c, o, f, t, d, v, 0.55, 1), saz: (c, o, f, t, d, v) => { telCal(c, o, f, t, d, v * 0.8, 0.9, 1.1); telCal(c, o, f * 2.003, t + 0.012, d, v * 0.35, 0.9, 0.9); }, arp: (c, o, f, t, d, v) => telCal(c, o, f, t, d + 0.4, v * 0.9, 0.35, 1.5), pizz: (c, o, f, t, d, v) => telCal(c, o, f, t, 0.18, v, 0.4, 0.3), klav: (c, o, f, t, d, v) => telCal(c, suzgec(c, "peaking", 1500, 1, o), f, t, Math.min(d, 0.22), v * 1.2, 1, 0.5),
+  marimba: (c, o, f, t, d, v) => { const g = zarf(c, t, 0.003, v, 0.42), h = zarf(c, t, 0.002, v * 0.35, 0.09); g.connect(o); h.connect(o); osil(c, "sine", f, t, 0.45, g); osil(c, "sine", f * 3.98, t, 0.12, h); },
+  celesta: (c, o, f, t, d, v) => { const g = zarf(c, t, 0.002, v * 0.8, 1), h = zarf(c, t, 0.002, v * 0.28, 0.4); g.connect(o); h.connect(o); osil(c, "sine", f, t, 1.02, g); osil(c, "sine", f * 3, t, 0.42, h); }, cam: (c, o, f, t, d, v) => { const g = zarf(c, t, 0.004, v * 0.75, 0.8), h = zarf(c, t, 0.002, v * 0.2, 0.25); g.connect(o); h.connect(o); osil(c, "triangle", f, t, 0.82, g); osil(c, "sine", f * 5.02, t, 0.27, h); },
+  flut: (c, o, f, t, d, v) => { const g = tut(c, t, 0.045, v * 0.8, d * 0.86, 0.09), h = c.createGain(); g.connect(o); h.gain.value = 0.18; h.connect(g); const a = osil(c, "sine", f, t, d + 0.12, g); osil(c, "triangle", f * 2, t, d + 0.12, h); titre(c, a, 5.2, f * 0.007, t, d + 0.12, 0.18); gurCal(c, o, t, 0.07, v * 0.1, "bandpass", f * 2, 2); },
+  keman: (c, o, f, t, d, v) => { const g = tut(c, t, 0.03, v * 0.42, d * 0.88, 0.06); g.connect(o); const u = suzgec(c, "lowpass", 3200, 0.8, suzgec(c, "peaking", 900, 1, g)), a = osil(c, "sawtooth", f, t, d + 0.1, u, -4), b = osil(c, "sawtooth", f, t, d + 0.1, u, 5); titre(c, [a, b], 5.8, f * 0.008, t, d + 0.1, 0.12); },
+  akordeon: (c, o, f, t, d, v) => { const g = tut(c, t, 0.025, v * 0.3, d * 0.88, 0.05); g.connect(o); const u = suzgec(c, "lowpass", 2600, 0.7, g); osil(c, "square", f, t, d + 0.08, u, -7); osil(c, "sawtooth", f, t, d + 0.08, u, 8); }, akordeon2: (c, o, f, t, d, v) => CALGI.akordeon(c, o, f, t, Math.min(d, 0.12), v * 0.9),
+  klarnet: (c, o, f, t, d, v) => { const g = tut(c, t, 0.02, v * 0.42, d * 0.84, 0.05); g.connect(o); const a = osil(c, "square", f, t, d + 0.08, suzgec(c, "lowpass", 1900, 0.8, g)); titre(c, a, 5, f * 0.005, t, d + 0.08); },
+  pirinc: (c, o, f, t, d, v) => { const g = tut(c, t, 0.025, v * 0.45, d * 0.84, 0.07), u = suzgec(c, "lowpass", 900, 1, g); g.connect(o); u.frequency.setValueAtTime(f * 1.6, t); u.frequency.linearRampToValueAtTime(f * 5, t + 0.06); u.frequency.linearRampToValueAtTime(f * 3, t + d); osil(c, "sawtooth", f, t, d + 0.1, u, -5); osil(c, "sawtooth", f, t, d + 0.1, u, 6); },
+  islik: (c, o, f, t, d, v) => { const g = tut(c, t, 0.05, v * 0.75, d * 0.86, 0.1); g.connect(o); const a = osil(c, "sine", f * 1.0, t, d + 0.14, g); a.frequency.setValueAtTime(f * 0.94, t); a.frequency.linearRampToValueAtTime(f, t + 0.06); titre(c, a, 5.5, f * 0.012, t, d + 0.14, 0.15); gurCal(c, o, t, 0.1, v * 0.06, "bandpass", f, 6); },
+  org: (c, o, f, t, d, v) => { const g = tut(c, t, 0.012, v * 0.4, d * 0.9, 0.05); g.connect(o); [[0.5, 0.5], [1, 0.8], [2, 0.45], [3, 0.25], [4, 0.2]].forEach(([k, s]) => { const h = c.createGain(); h.gain.value = s; h.connect(g); osil(c, "sine", f * k, t, d + 0.08, h); }); }, teremin: (c, o, f, t, d, v) => { const g = tut(c, t, 0.07, v * 0.7, d * 0.9, 0.12); g.connect(o); const a = osil(c, "sine", f, t, d + 0.2, g); a.frequency.setValueAtTime(f * 0.93, t); a.frequency.exponentialRampToValueAtTime(f, t + 0.12); titre(c, a, 6.2, f * 0.022, t, d + 0.2, 0.05); },
+  mizika: (c, o, f, t, d, v) => { const g = tut(c, t, 0.03, v * 0.34, d * 0.88, 0.06); g.connect(o); const u = suzgec(c, "bandpass", 1700, 0.6, g), a = osil(c, "square", f, t, d + 0.1, u, -6), b = osil(c, "sawtooth", f, t, d + 0.1, u, 7); a.frequency.setValueAtTime(f * 0.96, t); a.frequency.linearRampToValueAtTime(f, t + 0.07); titre(c, [a, b], 5, f * 0.01, t, d + 0.1, 0.1); },
+  synt: (c, o, f, t, d, v) => { const g = tut(c, t, 0.006, v * 0.3, d * 0.8, 0.08), u = suzgec(c, "lowpass", 2400, 3, g); g.connect(o); u.frequency.setValueAtTime(4200, t); u.frequency.exponentialRampToValueAtTime(1100, t + Math.max(0.1, d)); osil(c, "sawtooth", f, t, d + 0.1, u, -9); osil(c, "sawtooth", f, t, d + 0.1, u, 9); }, synt2: (c, o, f, t, d, v) => CALGI.synt(c, o, f, t, 0.1, v * 1.1), chip: (c, o, f, t, d, v) => { const g = tut(c, t, 0.003, v * 0.26, d * 0.7, 0.03); g.connect(o); osil(c, "square", f, t, d + 0.05, suzgec(c, "lowpass", 4500, 0.5, g)); },
+  gitarE: (c, o, f, t, d, v) => { const g = tut(c, t, 0.006, v * 0.26, d * 0.85, 0.05); g.connect(o); const u = suzgec(c, "lowpass", 2600, 1.4, g), w = c.createWaveShaper(); w.curve = BUK; w.connect(u); const p = c.createGain(); p.gain.value = 0.7; p.connect(w); osil(c, "sawtooth", f, t, d + 0.07, p, -5); osil(c, "sawtooth", f, t, d + 0.07, p, 5); osil(c, "square", f / 2, t, d + 0.07, p); }, gitarE2: (c, o, f, t, d, v) => CALGI.gitarE(c, o, f / 2, t, 0.09, v * 0.9),
+  pad: (c, o, f, t, d, v) => { const g = tut(c, t, 0.12, v * 0.2, d * 0.9, 0.25), u = suzgec(c, "lowpass", 1300, 0.7, g); g.connect(o); osil(c, "sawtooth", f, t, d + 0.4, u, -8); osil(c, "sawtooth", f, t, d + 0.4, u, 8); }, yayli: (c, o, f, t, d, v) => { const g = tut(c, t, 0.02, v * 0.24, d * 0.8, 0.06), u = suzgec(c, "lowpass", 2200, 0.7, g); g.connect(o); osil(c, "sawtooth", f, t, d + 0.08, u, -7); osil(c, "sawtooth", f, t, d + 0.08, u, 7); },
+  tahta: (c, o, f, t, d, v) => { telCal(c, suzgec(c, "lowpass", 900, 0.7, o), f, t, d, v * 0.9, 0.3, 0.9); const g = zarf(c, t, 0.006, v * 0.7, Math.min(d, 0.4)); g.connect(o); osil(c, "triangle", f, t, d + 0.05, g); }, tuba: (c, o, f, t, d, v) => { const g = tut(c, t, 0.02, v * 0.85, Math.min(d, 0.26) * 0.8, 0.07); g.connect(o); osil(c, "triangle", f, t, d + 0.1, g); osil(c, "sawtooth", f, t, d + 0.1, suzgec(c, "lowpass", f * 3, 0.7, g)); },
+  synbas: (c, o, f, t, d, v) => { const g = tut(c, t, 0.004, v * 0.55, d * 0.75, 0.04), u = suzgec(c, "lowpass", 700, 4, g); g.connect(o); u.frequency.setValueAtTime(1500, t); u.frequency.exponentialRampToValueAtTime(280, t + 0.14); osil(c, "sawtooth", f, t, d + 0.06, u); osil(c, "square", f, t, d + 0.06, u, -10); }
+}, BUK = (() => { const b = new Float32Array(257); for (let i = 0; i < 257; i++) b[i] = Math.tanh((i - 128) / 128 * 5); return b; })();
+const DUZEY = { banjo: 2.28, gitar: 1.35, saz: 2.44, arp: 0.95, pizz: 1.55, klav: 2.28, marimba: 1.08, celesta: 0.87, cam: 1.25, flut: 0.49, keman: 0.94, akordeon: 0.94, akordeon2: 0.79, klarnet: 0.76, pirinc: 0.9, islik: 0.53, org: 0.82, teremin: 0.56, mizika: 1.24, synt: 1.19, synt2: 0.92, chip: 1.3, gitarE: 1.02, gitarE2: 1.48, pad: 0.62, yayli: 1.1, tahta: 2.34, tuba: 0.49, synbas: 0.52 };
+const VURMA = {
+  tekme: (c, o, t, v) => { const g = zarf(c, t, 0.002, v, 0.17); g.connect(o); const a = osil(c, "sine", 130, t, 0.19, g); a.frequency.exponentialRampToValueAtTime(46, t + 0.1); }, trampet: (c, o, t, v) => { gurCal(c, o, t, 0.13, v * 0.6, "highpass", 1500, 0.6); const g = zarf(c, t, 0.002, v * 0.4, 0.08); g.connect(o); osil(c, "triangle", 210, t, 0.1, g); }, ziller: (c, o, t, v) => gurCal(c, o, t, 0.045, v * 0.22, "highpass", 7500, 0.7),
+  blok: (c, o, t, v) => { const g = zarf(c, t, 0.001, v * 0.3, 0.06); g.connect(o); osil(c, "sine", 1050, t, 0.08, g); }, zil: (c, o, t, v) => { for (const f of [5200, 6700, 8100]) { const g = zarf(c, t, 0.002, v * 0.055, 0.12); g.connect(o); osil(c, "sine", f, t, 0.13, g); } gurCal(c, o, t, 0.07, v * 0.1, "highpass", 6500, 0.7); }, darbuka: (c, o, t, v) => { const g = zarf(c, t, 0.002, v * 0.55, 0.14); g.connect(o); const a = osil(c, "sine", 190, t, 0.16, g); a.frequency.exponentialRampToValueAtTime(110, t + 0.08); gurCal(c, o, t, 0.05, v * 0.3, "bandpass", 2600, 1); }
+};
+function yankiYap(c, s = 1.3) { const n = Math.floor(c.sampleRate * s), b = c.createBuffer(2, n, c.sampleRate); for (let q = 0; q < 2; q++) { const d = b.getChannelData(q); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 200 ? i / 200 : 1); } const v = c.createConvolver(); v.buffer = b; return v; }
+const soluk = () => new Promise(r => setTimeout(r, 0));
+function ezgi(S) {
+  const m = S.m || (S.a.length % 8 && S.a.length % 7 === 0 ? 7 : S.dr[0].length), par = { A: [S.a, S.ca], E: [S.a.slice(0, 2 * m) + S.e, S.ca.slice(0, 2) + S.ce], B: [S.b, S.cb] }, out = []; let bar = 0;
+  for (const h of S.f || "AEBE") { const [x, c] = par[h], tur = out.filter(b => b.h === h).length / 4 + (h === "E" && bar > 8 ? 1 : 0); for (let q = 0; q < 4; q++) out.push({ h, tur, n: bar++, x: x.slice(q * m, q * m + m), r: parseInt(c[q], 10) }); }
+  return { m, bar: out };
+}
+async function cizSarki(c, S, dest, { m, bar }, b0, b1) {
+  const d = S.d, sw = i => (i % 2 ? (S.sw || 0) * d : 0), kuru = c.createGain(), yan = c.createGain(), yk = yankiYap(c); kuru.connect(dest); yan.gain.value = S.y; yan.connect(yk); yk.connect(dest);
+  const kanal = (v, pan, r = 1) => { const g = c.createGain(); g.gain.value = v; let e = g; if (c.createStereoPanner) { e = c.createStereoPanner(); e.pan.value = pan; g.connect(e); } e.connect(kuru); if (r) { const s = c.createGain(); s.gain.value = r; e.connect(s); s.connect(yan); } return g; };
+  const L1 = kanal(0.5, -0.08), L2 = kanal(0.3, 0.3), K = kanal(0.38, 0.22), K2 = kanal(0.38, -0.3), B = kanal(0.36, 0, 0.15), V = kanal(0.56, 0, 0.12), H = kanal(0.5, 0.18, 0.2);
+  const ses = (r, q) => dereceM(S, r + q);
+  for (const b of bar.slice(b0, b1)) {
+    await soluk(); const t0 = (b.n - b0) * m * d, T = i => t0 + i * d + sw(i), ust = b.h === "B", son = b.n === bar.length - 1;
+    for (let i = 0; i < m; i++) {
+      const h = b.x[i]; if (h === "." || h === "-" || h === undefined) continue; let u = 1; while (i + u < m && b.x[i + u] === "-") u++; const g = DRC[h] !== undefined ? DRC[h] : parseInt(h, 10), mi = dereceM(S, g), dur = u * d, v = i === 0 || i === Math.floor(m / 2) ? 0.62 : 0.5;
+      CALGI[S.l](c, L1, hzM(mi), T(i), dur, v * DUZEY[S.l]); if (ust || b.tur >= 1) CALGI[S.l2](c, L2, hzM(ust ? dereceM(S, g - 2) : mi + (mi < 74 ? 12 : 0)), T(i), dur, v * DUZEY[S.l2] * (ust ? 0.9 : 0.7));
+    }
+    const ak = [0, 2, 4].map(q => ses(b.r, q) - 12).map(x => x > S.k + 5 ? x - 12 : x), cal = (i, u, v) => ak.forEach((x, q) => CALGI[S.c](c, q % 2 ? K2 : K, hzM(x), T(i) + (S.c === "gitar" ? q * 0.012 : 0), u * d, v * DUZEY[S.c]));
+    if (S.cs === "off") { for (let i = 1; i < m; i++) if (m === 6 ? i % 3 : m === 7 ? [1, 2, 4, 6].includes(i) : i % 2) cal(i, 0.7, 0.42); } else if (S.cs === "str") { for (const [i, v] of [[1, 0.24], [2, 0.5], [3, 0.24], [5, 0.24], [6, 0.5], [7, 0.3]]) cal(i, 0.8, v); } else if (S.cs === "stab") { for (const i of [0, 3, 6]) cal(i, 1.2, 0.46); } else if (S.cs === "pad") cal(0, m, 0.8);
+    else { const s = [0, 1, 2, 3, 4, 3, 2, 1]; for (let i = 0; i < m; i++) { const q = s[i], x = ses(b.r, [0, 2, 4, 7, 9][q]) - 12; CALGI[S.c](c, i % 2 ? K2 : K, hzM(x), T(i), d * 1.2, 0.62 * DUZEY[S.c]); } }
+    const kb = ses(b.r, 0) - 24 - (b.r > 4 ? 12 : 0), bs = b.r > 4 ? ses(b.r, 4) - 36 : ses(b.r, 4) - 24, bas = (i, x, u, v = 0.6) => CALGI[S.b0](c, B, hzM(x), T(Math.floor(i)) + (i % 1) * d, u * d, v * DUZEY[S.b0]);
+    if (S.bs === "bc") { if (m === 8) [0, 2, 4, 6].forEach((i, q) => bas(i, q % 2 ? bs - (bs - kb > 7 ? 12 : 0) : kb, 1.6)); else if (m === 6) { bas(0, kb, 2); bas(3, bs, 2, 0.5); } else { bas(0, kb, 2.4); bas(3, bs, 1.6, 0.5); bas(5, kb, 1.6, 0.5); } } else if (S.bs === "walk") [0, 2, 4, 5].forEach((q, k) => bas(k * 2, ses(b.r, q) - 24 - (b.r > 3 ? 12 : 0), 1.8)); else if (S.bs === "rf") { bas(0, kb, 3.6); bas(4, bs, 3.4, 0.5); } else if (S.bs === "tres") { bas(0, kb, 2.6); bas(3, kb, 2.6, 0.55); bas(6, bs, 1.8, 0.5); }
+    else if (S.bs === "sek") for (let i = 0; i < m; i++) bas(i, kb + (i % 4 === 3 ? 12 : 0), 0.85, i % 4 ? 0.48 : 0.62); else if (S.bs === "gal") for (const i of [0, 1, 1.5, 2, 3, 3.5, 4, 5, 5.5, 6, 7]) bas(i, i === 4 || i === 6 ? bs : kb, 0.5, i % 2 ? 0.36 : 0.58); else if (S.bs === "funk") for (const [i, x] of [[0, kb], [1.5, kb + 12], [3, kb], [4.5, bs], [6, kb + 12], [7, kb + 10]]) bas(i, x, 0.6, 0.62);
+    const [k, s, h, p] = S.dr; for (let i = 0; i < m; i++) { if (k[i] === "x") VURMA.tekme(c, V, T(i), 0.8); if (s[i] === "x") VURMA.trampet(c, V, T(i), 0.55); if (h[i] === "x") VURMA.ziller(c, H, T(i), i % 2 ? 0.6 : 0.85); if (p[i] === "x") VURMA[S.pk || "blok"](c, H, T(i), i % 2 ? 0.7 : 1); }
+    if (b.n % 4 === 3 && s) for (const i of [m - 2, m - 1.5, m - 1, m - 0.5]) VURMA.trampet(c, V, t0 + i * d, son ? 0.42 : 0.3);
+  }
+}
+const OAC = typeof window !== "undefined" && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+async function cevrim(uz, par, hedef) {
+  if (!OAC) return null; let sr = 32000, L = null, n = 0;
+  for (const [t0, sure, ciz] of par) {
+    let c; try { c = new OAC(2, Math.ceil(sure * sr), sr); } catch (e) { sr = 44100; c = new OAC(2, Math.ceil(sure * sr), sr); }
+    await ciz(c); const b = await new Promise((ok, no) => { c.oncomplete = e => ok(e.renderedBuffer); const p = c.startRendering(); if (p && p.catch) p.catch(no); });
+    if (!L) { n = Math.round(uz * sr); L = [new Float32Array(n), new Float32Array(n)]; } const a = Math.round(t0 * sr); for (let q = 0; q < 2; q++) { await soluk(); const x = b.getChannelData(q), y = L[q]; for (let i = 0, k = a % n; i < x.length; i++) { y[k] += x[i]; if (++k === n) k = 0; } }
+  }
+  const K = Math.exp(-2 * Math.PI * 180 / sr), ADIM = 160000, parca = async f => { for (let q = 0; q < 2; q++) for (let i = 0; i < n; i += ADIM) { f(L[q], i, Math.min(n, i + ADIM), q); await soluk(); } }; let top = 0, z = 0;
+  await parca((y, a, b) => { if (!a) z = 0; for (let i = a; i < b; i++) { z = y[i] + (z - y[i]) * K; const e = y[i] - z; top += e * e; } }); const g = hedef / Math.sqrt(top / (2 * n) || 1), son = AU.ctx.createBuffer(2, n, sr);
+  await parca((y, a, b, q) => { const s = son.getChannelData(q); for (let i = a; i < b; i++) { const v = y[i] * g, m = Math.abs(v); s[i] = m > 0.5 ? Math.sign(v) * (0.5 + 0.45 * Math.tanh((m - 0.5) / 0.45)) : v; } }); return son;
+}
+const MUZ = { ad: "", src: null, g: null, kes: new Map(), kis: 0, hiz: 1, sesi: 1, HEDEF: 0.024 };
+function sarkiAl(ad) {
+  if (MUZ.kes.has(ad)) { const p = MUZ.kes.get(ad); MUZ.kes.delete(ad); MUZ.kes.set(ad, p); return p; }
+  const S = SARKI[ad], E = ezgi(S), par = []; for (let q = 0; q < E.bar.length; q += 4) par.push([q * E.m * S.d, 4 * E.m * S.d + 1.6, c => cizSarki(c, S, c.destination, E, q, q + 4)]); const p = cevrim(E.bar.length * E.m * S.d, par, MUZ.HEDEF).catch(() => null);
+  MUZ.kes.set(ad, p); for (const q of MUZ.kes.keys()) { if (MUZ.kes.size <= 3) break; if (q !== ad && q !== MUZ.ad) MUZ.kes.delete(q); } return p;
+}
+const sarkiAdi = () => st.pod ? "zafer" : st.mode === "menu" ? "menu" : world && world.arena ? "arena" + st.trackIdx : "p" + st.trackIdx;
+function muzikKapat(s = 0.5) { if (!MUZ.src) return; const t = AU.ctx.currentTime, { src, g } = MUZ; MUZ.src = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, s / 3); try { src.stop(t + s + 0.3); } catch (e) {} src.onended = () => g.disconnect(); }
+const sonTur = () => { if (st.mode !== "race" || !player) return false; if (MD.sure) return MD.sure - st.time < 20; if (MD.ele || (world && world.arena)) return karts.filter(k => !k.elendi).length <= 2; return LAPS > 1 && insanlar.some(p => p.lap >= LAPS - 1 && p.finished === null); };
+function muzikTick() {
+  const c = AU.ctx, t = c.currentTime; if (AU.mus === "0") { if (MUZ.src) muzikKapat(0.1); MUZ.ad = ""; return; }
+  const ad = sarkiAdi(); if (ad !== MUZ.ad && SARKI[ad]) { MUZ.ad = ad; muzikKapat(0.6); sarkiAl(ad).then(b => { if (!b || MUZ.ad !== ad || MUZ.src) return; const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; src.loop = true; g.gain.setValueAtTime(0.0001, c.currentTime); src.connect(g); g.connect(AU.musG); src.start(c.currentTime + 0.05); MUZ.src = src; MUZ.g = g; MUZ.hiz = 1; MUZ.sesi = -1; }); }
+  if (!MUZ.src) return; const h = sonTur() ? 1.122 : 1, s = (st.mode === "pause" ? 0.35 : st.mode === "results" ? 0.7 : 1) * (t < MUZ.kis ? 0.3 : 1); if (h !== MUZ.hiz) { MUZ.hiz = h; MUZ.src.playbackRate.setTargetAtTime(h, t, 0.35); } if (s !== MUZ.sesi) { MUZ.sesi = s; MUZ.g.gain.cancelScheduledValues(t); MUZ.g.gain.setTargetAtTime(s, t, 0.15); }
+}
+function insanSes(c, out, t, d, f0, f1, v, unlu) {
+  const g = tut(c, t, rand(0.08, 0.22), v, d * 0.7, d * 0.35), o = c.createOscillator(); g.connect(out); o.type = "sawtooth"; o.frequency.setValueAtTime(f0 * 0.85, t); o.frequency.linearRampToValueAtTime(f1, t + d * 0.35); o.frequency.linearRampToValueAtTime(f0 * 0.75, t + d * 1.05); o.detune.value = rand(-25, 25);
+  unlu.forEach(([f, a]) => { const h = c.createGain(); h.gain.value = a; h.connect(g); o.connect(suzgec(c, "bandpass", f * rand(0.94, 1.08), 5, h)); }); titre(c, o, rand(4.5, 6.5), f0 * 0.02, t, d * 1.1); o.start(t); o.stop(t + d * 1.1);
+}
+const UNLU = [[[760, 1], [1180, 0.7], [2600, 0.25]], [[520, 1], [1800, 0.45], [2500, 0.25]], [[430, 1], [850, 0.6], [2400, 0.12]]], alkis = (c, out, a, b, n, v) => { for (let k = 0; k < n; k++) gurCal(c, out, a + Math.random() * (b - a), 0.028, v * rand(0.4, 1), "bandpass", rand(1000, 2600), 1.6); };
+async function seyirciYap() {
+  if (AU.tez || AU.tezY || !OAC) return; AU.tezY = true;
+  try {
+    const ugul = await cevrim(6, [[0, 7, async c => { const o = c.createGain(); o.gain.value = 0.5; o.connect(c.destination); for (let k = 0; k < 46; k++) { if (k % 8 === 0) await soluk(); const f = rand(110, 330); insanSes(c, o, rand(0, 5.9), rand(0.18, 0.5), f, f * rand(1, 1.3), rand(0.12, 0.4), pick(UNLU)); } alkis(c, o, 0, 5.9, 70, 0.12); }]], 0.075);
+    const yasa = await cevrim(3.4, [[0, 3.4, async c => { const o = c.createGain(); o.gain.value = 0.4; o.connect(c.destination); for (let k = 0; k < 26; k++) { if (k % 8 === 0) await soluk(); const f = rand(170, 480); insanSes(c, o, rand(0, 0.4), rand(1.1, 2.1), f, f * rand(1.15, 1.5), rand(0.2, 0.5), UNLU[k % 3 ? 0 : 1]); } await soluk(); alkis(c, o, 0.25, 2.2, 150, 0.3); alkis(c, o, 2.2, 3.1, 30, 0.2); for (const [a, f] of [[0.35, 1900], [0.9, 2250]]) { const g = tut(c, a, 0.05, 0.05, 0.4, 0.15), w = osil(c, "sine", f, a, 0.65, g); g.connect(o); w.frequency.linearRampToValueAtTime(f * 1.45, a + 0.2); w.frequency.linearRampToValueAtTime(f * 1.1, a + 0.55); } }]], 0.075);
+    const n = AU.ctx.createBufferSource(); n.buffer = ugul; n.loop = true; n.connect(AU.kal); n.start(); AU.tez = [ugul, yasa];
+  } catch (e) {} AU.tezY = false;
+}
+function sesHazirla(ad) { if (SIM || !AU.ctx) return; if (AU.mus !== "0") sarkiAl(ad).then(seyirciYap); else seyirciYap(); }
 
 const notT = [0, 0];
 function note(t, k) { for (let n = 0; n < (iki ? 2 : 1); n++) if (!k || (k.no || 0) === n) { $(n ? "note2" : "note").textContent = t; notT[n] = 2; } }
@@ -3781,14 +3926,14 @@ let secMod = "klasik", ikiSec = false, ustE = {}, selArena = 0, ekran = "menu", 
 const yuz = (el, i) => { el.className = "yuz"; el.style.backgroundPosition = (i % 8) / 7 * 100 + "% " + Math.floor(i / 8) * 100 + "%"; }, pistFoto = (el, i) => { el.classList.add("foto"); el.style.backgroundPosition = (i % 4) / 3 * 100 + "% " + Math.floor(i / 4) / 3 * 100 + "%"; };
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 function git(e, geriMi) {
-  if (loading || (e === "iki" && IS_TOUCH)) return; if (!geriMi && st.mode === "menu") { if (ekran === "menu") { secMod = "klasik"; ikiSec = false; } ustE[e] = ["modlar", "iki", "profil", "gorevler"].includes(ekran) && ekran !== e ? ekran : "menu"; } denemeBirak(); ekran = e; if (bakI !== charIdx) { bakI = charIdx; if (garOn) garKart(); } for (const q of EKRAN) $(q).hidden = q !== e; $("pause").hidden = true;
+  if (loading || (e === "iki" && IS_TOUCH)) return; if (!geriMi && st.mode === "menu") { if (ekran === "menu") { secMod = "klasik"; ikiSec = false; } ustE[e] = ["modlar", "iki", "profil", "gorevler"].includes(ekran) && ekran !== e ? ekran : "menu"; } sfx.gecis(!geriMi); denemeBirak(); ekran = e; if (bakI !== charIdx) { bakI = charIdx; if (garOn) garKart(); } for (const q of EKRAN) $(q).hidden = q !== e; $("pause").hidden = true;
   if (e === "surucu") garAc(true); else if (e === "garaj") garAc(false); else garKapat();
   if (e === "trackSel") markTrack(); if (e === "kupalar") markCup(); if (e === "modlar") modYaz(); if (e === "arenaSec") arenaYaz(); if (e === "gunluk") gunYaz(); if (e === "iki") { ikiSec = true; ikiYaz(); } if (e === "garaj") garajMenu(); if (e === "gorevler") gorevEkran(); if (e === "liderlik") lidEkran(); if (e === "profil") profilEkran();
   $("gfxOpt").hidden = $("zorOpt").hidden = st.mode === "pause"; renderMenu(); if (navOn) odak();
 }
 function geri() { if (ekran === "menu" && st.mode === "menu") return; if (st.mode === "pause") { for (const q of EKRAN) $(q).hidden = true; $("pause").hidden = false; if (navOn) odak(); } else if (st.mode === "menu") { const u = ustE[ekran] || "menu"; if (ekran === "iki") ikiSec = false; git(u, true); } }
 document.querySelectorAll("[data-git]").forEach(b => b.onclick = () => git(b.dataset.git)); document.querySelectorAll("[data-geri]").forEach(b => b.onclick = geri);
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".overlay button,.sound button"); if (b) sfx.tik(b.classList.contains("green")); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".overlay button,.sound button"); if (b && !b.dataset.git && b.dataset.geri === undefined) sfx.tik(b.classList.contains("green")); });
 
 function renderMenu() {
   const c = CHARS[ekran === "surucu" ? bakI : charIdx], bk = bekleyen(); $("charName").textContent = c.name; $("charKind").textContent = c.kind + " · " + c.kartName; $("chipName").textContent = oyuncuAd(); $("chipKind").textContent = "Seviye " + seviye().l + " · " + LIG[ligi()][0]; yuz($("chipYuz"), charIdx); kasaYaz(); $("gorBtn").dataset.n = bk || "";
@@ -3865,7 +4010,7 @@ function withLoad(name, f) {
     try { f(); } catch (e) { son(); throw e; } yukle(0.4); const t0 = performance.now(), n0 = texWait.size, w = () => { yukle(0.4 + 0.32 * (n0 ? 1 - Math.min(n0, texWait.size) / n0 : 1)); if (texReady() || performance.now() - t0 > (st.mode === "menu" ? -1 : 6000)) done(); else setTimeout(w, 30); }; setTimeout(w, 0);
   }, 50);
 }
-function goRace(ti, tour = true) { if (loading) return; garKapat(); if (iki) tamEkran(); askWake(); goLandscape(); enableMotion(); audioInit(); withLoad((!st.cup && MODLAR[st.mod].arena ? ARENALAR : TRACKS)[ti].name, () => { startRace(ti); if (tour && !SIM) { st.intro = 4.2; document.body.classList.add("intro"); } }); }
+function goRace(ti, tour = true) { if (loading) return; garKapat(); if (iki) tamEkran(); askWake(); goLandscape(); enableMotion(); audioInit(); sfx.basla(); sesHazirla((!st.cup && MODLAR[st.mod].arena ? "arena" : "p") + ti); withLoad((!st.cup && MODLAR[st.mod].arena ? ARENALAR : TRACKS)[ti].name, () => { startRace(ti); if (tour && !SIM) { st.intro = 4.2; document.body.classList.add("intro"); } }); }
 function yarisa(ti, mod = secMod) { st.cup = false; st.gorev = null; st.mod = mod; iki = ikiSec; goRace(ti); }
 function startCup(ci) { st.cup = true; st.gorev = null; st.mod = "klasik"; iki = ikiSec; st.cupNo = ci; st.cupTracks = CUPS[ci].tracks; st.cupIdx = 0; st.cupPts = CHARS.map(() => 0); goRace(st.cupTracks[0]); }
 $("hemenBtn").onclick = () => { ikiSec = false; let t; do t = Math.floor(Math.random() * TRACKS.length); while (t === st.sonPist); st.sonPist = t; yarisa(t, "klasik"); };
@@ -4075,7 +4220,29 @@ function startPodium(top) {
   const cup = new THREE.Group(), gm = HQ ? new THREE.MeshStandardMaterial({ color: 0xf2b52a, metalness: 1, roughness: 0.18 }) : toon(0xe0a526); const bowl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.42, 0], [0.42, 0.1], [0.12, 0.2], [0.09, 0.55], [0.3, 0.75], [0.5, 1.15], [0.54, 1.5], [0.48, 1.5], [0.42, 1.15], [0, 0.85]].map(q => new THREE.Vector2(...q)), 28), gm); cup.add(bowl); for (const q of [-1, 1]) { const e = part(G1.torus, gm, 0.24, 0.3, 0.24, q * 0.58, 1.15, 0, cup); e.scale.set(0.22, 0.28, 0.2); } cup.position.set(0, H[0], 1.9); cup.scale.setScalar(0.8); g.add(cup);
   for (const k of karts) { k.g.visible = false; k.pod = false; } top.forEach((ci, q) => { const k = karts.find(o => o.ci === ci); if (!k) return; const l = O[q]; Object.assign(k, { x: p.x + sd.x * l - Math.sin(h) * 0.3, z: p.z + sd.z * l - Math.cos(h) * 0.3, h, idx: i, gy: y + H[q], air: 0, vy: 0, speed: 0, steer: 0, steerVis: 0, slip: 0, spinT: 0, boostT: 0, nosT: 0, pepT: 0, shieldT: 0, beeT: 0, blindT: 0, cheerT: 999, reactT: 0, pod: true, finished: k.finished ?? st.time }); k.g.visible = true; });
   for (const q of world.boxes) if (Math.hypot(q.x - p.x, q.z - p.z) < 30) q.m.visible = false; if (ghost) ghost.g.visible = false;
-  shine(g); st.pod = { x: p.x, y, z: p.z, h, a: 0 }; st.mode = "podium"; hudAc(false); for (const id of ["pad", "lights"]) $(id).hidden = true; $("result").classList.add("side"); document.body.classList.remove("tilt");
+  shine(g); st.pod = { x: p.x, y, z: p.z, h, a: 0, g, kupa: cup, k0: cup.position.clone(), k: karts.find(o => o.ci === top[0]), fis: [], fT: 0, tT: 5 }; st.mode = "podium"; hudAc(false); for (const id of ["pad", "lights"]) $(id).hidden = true; $("result").classList.add("side"); document.body.classList.remove("tilt");
+}
+const TOR = { v: new THREE.Vector3(), R: [[0xff3b2f, 0xffc53a], [0x3aa0ff, 0xffffff], [0x46e06a, 0xfff27a], [0xff5ac8, 0xffd0f0], [0xffb020, 0xfff0c0], [0xb06aff, 0x7fe0ff]] };
+function patlat(f) {
+  const n = IS_TOUCH ? 26 : 62, [r1, r2] = f.r, tip = Math.floor(Math.random() * 3), v = rand(9, 13), yat = rand(0, 3), sn = Math.sin(yat), cs = Math.cos(yat);
+  emit(FX.add, f.x, f.y, f.z, r2, 4, 0, 0, 0, 0.22, 9, 0, 0.9);
+  for (let i = 0; i < n; i++) {
+    let x, y, z; if (tip === 1) { const a = i / n * 6.2832; x = Math.cos(a) * cs; z = Math.cos(a) * sn; y = Math.sin(a); } else { y = 1 - 2 * (i + 0.5) / n; const q = Math.sqrt(1 - y * y), a = i * 2.39996; x = Math.cos(a) * q; z = Math.sin(a) * q; }
+    const ic = tip === 2 && i % 3 === 0, w = v * (ic ? 0.5 : rand(0.92, 1.05)), p = emit(FX.add, f.x, f.y, f.z, ic || (tip === 0 && i % 4 === 0) ? r2 : r1, 1.05, x * w, y * w + 1.5, z * w, rand(1.1, 1.7), -0.35, 3.4, 1); if (p) p.drag = 1.5;
+  }
+  sfx.patla(clamp(1.15 - Math.hypot(f.x - camera.position.x, f.z - camera.position.z) / 90, 0.35, 0.9));
+}
+function torenTick(dt) {
+  const q = st.pod, k = q.k, a = q.a, sn = Math.sin(q.h), cs = Math.cos(q.h);
+  if (k) {
+    const u0 = clamp((a - 1.3) / 1.1, 0, 1), u = u0 * u0 * (3 - 2 * u0), d = k.drv, sal = Math.sin(st.time * 5) * u;
+    d.torso.rotation.y = sal * 0.12; d.torso.position.y = u * (0.3 + Math.abs(sal) * 0.07); d.armR.rotation.x = -1.05 + (-2.98 + 1.05) * u; d.armR.rotation.z = 0.25 + 0.42 * u + sal * 0.07; if (u > 0.5) { d.armL.rotation.x = -2.7 + Math.sin(st.time * 10) * 0.3; }
+    k.g.updateMatrixWorld(true); const e = q.g.worldToLocal(d.armR.localToWorld(TOR.v.set(0, -0.5, 0.02))), c = q.kupa; c.position.set(q.k0.x + (e.x - q.k0.x) * u, q.k0.y + (e.y - 0.2 - q.k0.y) * u + Math.sin(u * Math.PI) * 0.5, q.k0.z + (e.z - q.k0.z) * u); c.scale.setScalar(0.8 - 0.14 * u); c.rotation.set(0, q.a * 0.9 * (1 - u), -sal * 0.12);
+    if (!q.kalkti && a > 2) { q.kalkti = true; sfx.finish(1); AU.voiceT = 0; sfx.voice(k.ch.id, 1); AU.cosT = 0; sfx.tezahurat(0.9); for (const s of [-1, 1]) for (let i = 0; i < (IS_TOUCH ? 26 : 50); i++) { const g = rand(5, 11), y = rand(-0.5, 0.5); const p = emit(FX.pool, q.x + cs * s * 7.4, q.y + 0.6, q.z - sn * s * 7.4, pick([0xf0b400, 0xffe08a, 0xc4161c, 0x1450b8, 0xffffff, 0x2e8b3a]), 0.26, -cs * s * g * 0.45 + sn * y * 4, rand(8, 13), sn * s * g * 0.45 + cs * y * 4, rand(1.8, 3), 0, 6.5, 1); if (p) p.drag = 0.9; } }
+  }
+  if (q.kalkti && (q.tT -= dt) <= 0) { q.tT = rand(4, 7); sfx.tezahurat(rand(0.45, 0.7)); }
+  if (a > 2.2 && (q.fT -= dt) <= 0) { q.fT = rand(0.45, 1.05); const yan = rand(-19, 19), ark = rand(20, 36), sure = rand(0.8, 1.05), h = rand(10, 16); q.fis.push({ x: q.x - sn * ark + cs * yan, y: q.y + 1, z: q.z - cs * ark - sn * yan, vy: h / sure, vx: rand(-1.5, 1.5), t: sure, r: pick(TOR.R) }); sfx.fisek(); }
+  for (let n = q.fis.length - 1; n >= 0; n--) { const f = q.fis[n]; f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.t <= 0) { patlat(f); q.fis.splice(n, 1); continue; } emit(FX.add, f.x, f.y, f.z, 0xffd27a, 0.5, rand(-0.4, 0.4), -2, rand(-0.4, 0.4), 0.35, -0.3, 0, 1); }
 }
 const itemCtxs = [$("itemCv"), $("itemCv2")].map(c => c.getContext("2d"));
 function drawItemIcon(it, g = itemCtxs[kolt]) {
@@ -4145,7 +4312,7 @@ function updateHud(dt) {
   if (!SIM) goster(dt);
   if (!player || st.pod) return;
   const p = player;
-  if (p.rollT > 0) { if (Math.floor(p.rollT * 12) !== Math.floor((p.rollT + dt) * 12)) drawItemIcon(pick(ITEMS)); lastItemShown = "roll"; }
+  if (p.rollT > 0) { p.rollS = true; if (Math.floor(p.rollT * 12) !== Math.floor((p.rollT + dt) * 12)) drawItemIcon(pick(ITEMS)); lastItemShown = "roll"; } else if (p.rollS) { p.rollS = false; if (p.item) sfx.esya(p.item); }
   else if ((p.item || "") !== lastItemShown) { drawItemIcon(p.item); lastItemShown = p.item || ""; }
   const sl = $e("speedlines"); sl.style.opacity = (p.nosT > 0 || p.boostT > 0) ? "0.85" : p.speed > p.top * 0.97 ? "0.25" : "0";
   if (p.blindT > 0) splatlar[kolt].style.opacity = String(Math.min(1, p.blindT / 0.8)); else if (splatlar[kolt].style.opacity !== "0") { splatlar[kolt].style.transition = "opacity .6s"; splatlar[kolt].style.opacity = "0"; }
@@ -4167,7 +4334,7 @@ const menuCam = { cut: true, a: 0 };
 function updateCamera(dt) {
   const portrait = camera.aspect < 1 && !bolum;
   if (garOn) { garCam(dt); return; }
-  if (st.pod) { const q = st.pod; q.a += dt; const an = q.h + Math.sin(q.a * 0.25) * 0.45, d = portrait ? 21 : 16.5, rx = Math.cos(q.h), rz = -Math.sin(q.h), sh = portrait ? 0 : 4.2; camera.position.set(q.x + Math.sin(an) * d + rx * sh, q.y + 4 + Math.sin(q.a * 0.4) * 0.5, q.z + Math.cos(an) * d + rz * sh); camera.lookAt(q.x + rx * sh, q.y + 2.1, q.z + rz * sh); camera.fov = portrait ? 70 : 50; camera.updateProjectionMatrix(); if (Math.random() < dt * 40) emit(FX.pool, q.x + rand(-9, 9), q.y + rand(7, 11), q.z + rand(-9, 9), pick([0xc4161c, 0xf0b400, 0x2e8b3a, 0x1450b8, 0xffffff]), 0.28, rand(-1, 1), rand(-2, 0), rand(-1, 1), 3, 0, 1.2, 1); return; }
+  if (st.pod) { const q = st.pod; q.a += dt; const an = q.h + Math.sin(q.a * 0.25) * 0.45, d = portrait ? 19 : 13.6, rx = Math.cos(q.h), rz = -Math.sin(q.h), sh = portrait ? 0 : camera.aspect > 1.9 ? 5.2 : 3.6; camera.position.set(q.x + Math.sin(an) * d + rx * sh, q.y + 2.9 + Math.sin(q.a * 0.4) * 0.4, q.z + Math.cos(an) * d + rz * sh); camera.lookAt(q.x + rx * sh, q.y + (portrait ? 3.4 : 3.5), q.z + rz * sh); camera.fov = portrait ? 70 : 52; camera.updateProjectionMatrix(); if (Math.random() < dt * 40) emit(FX.pool, q.x + rand(-9, 9), q.y + rand(7, 11), q.z + rand(-9, 9), pick([0xc4161c, 0xf0b400, 0x2e8b3a, 0x1450b8, 0xffffff]), 0.28, rand(-1, 1), rand(-2, 0), rand(-1, 1), 3, 0, 1.2, 1); return; }
   if (!player) {
     const k = karts.find(q => q.ci === charIdx) || karts[0]; if (!k) return;
     menuCam.a += dt * 0.12;
@@ -4361,7 +4528,7 @@ function loop(now) {
     st.count += dt;
     const lamps = Math.min(5, Math.floor(st.count / 0.8));
     if (st.count < st.outAt) { setLamps(lamps); if (lamps !== st.lamp && lamps > 0) sfx.lamp(false); st.lamp = lamps; }
-    else { setLamps(5, true); st.mode = "race"; sfx.lamp(true); buzz(100); setTimeout(() => { $("lights").hidden = true; }, 900); if (player) sfx.voice(player.ch.id, 0.7); }
+    else { setLamps(5, true); st.mode = "race"; sfx.lamp(true); if (kalabalik(1) > 0.1) sfx.tezahurat(0.6, AU.kalY); buzz(100); setTimeout(() => { $("lights").hidden = true; }, 900); if (player) sfx.voice(player.ch.id, 0.7); }
     updateAI(dt, false); herKoltuk(() => updatePlayer(dt, false)); collide(); herKoltuk(lapLogic);
   } else if (st.mode === "race" || st.mode === "results") {
     st.time += dt;
@@ -4373,7 +4540,7 @@ function loop(now) {
     if (garOn) garTick(dt); else { updateAI(dt, true); collide(); updateItems(dt); }
   }
   if (!paused) {
-    if (!garOn) for (const k of karts) if (!k.elendi && (!st.pod || k.pod)) poseKart(k, dt);
+    if (!garOn) for (const k of karts) if (!k.elendi && (!st.pod || k.pod)) poseKart(k, dt); if (st.pod) torenTick(dt);
     for (const p of insanlar) p.shk = Math.max(0, p.shk - dt * 1.5);
     updateFx(dt);
     if (world && !garOn) animWorld(dt);
@@ -4392,7 +4559,7 @@ resize();
 texOn = true;
 withLoad("Çiftlik Kupası", () => { startDemo(); renderMenu(); setTimeout(clayWarm, 300); });
 requestAnimationFrame(loop);
-window.__ck = { BIR, sade, SHARED_GEO, gozden, hepsiniAc, draw, pf, seviye, ligi, ilerle, gorevDurum, basDurum, odulAl, gorevAl, basAl, surucuAl, parcaAl, surucuAcik, parcaAcik, bekleyen, donem, xpEkle, KIT, kit, rankOf, makeKart, mergeStatic, buildWorld, scene, setPR(v) { PR = v; resize(); }, get PR() { return PR; }, POST, renderer, endRace, startPodium, TRACKS, st, get karts() { return karts; }, get player() { return player; }, get insanlar() { return insanlar; }, KOLTUK, otur, MODLAR, get MD() { return MD; }, get iki() { return iki; }, set iki(v) { iki = v; }, setChar2: i => { char2 = i; }, buildArena, ARENALAR, gunun, get gidenler() { return gidenler; }, get camera() { return camera; }, THREE, shine, CHARS, CLAY, makeCritter, get world() { return world; }, goRace, git, geri, kit, kitSet, garKart, garDene, get gar() { return gar; }, get garOn() { return garOn; }, get projectiles() { return projectiles; }, get hazards() { return hazards; }, ITEMS, esyaSec, AI, ZORLUK, HUYU, hitKart, get zor() { return zor; }, setZor, uiMove, uiOk, get loading() { return loading; }, keys, pad, startRace, startCup, toMenu, useItem, useNitro, satHit, hitKart, setChar: i => { charIdx = i; }, tilt, ITEMS, loop: t => loop(t), FX, skid };
+window.__ck = { BIR, sade, SHARED_GEO, gozden, hepsiniAc, draw, pf, seviye, ligi, ilerle, gorevDurum, basDurum, odulAl, gorevAl, basAl, surucuAl, parcaAl, surucuAcik, parcaAcik, bekleyen, donem, xpEkle, KIT, kit, rankOf, makeKart, mergeStatic, buildWorld, scene, setPR(v) { PR = v; resize(); }, get PR() { return PR; }, AU, MUZ, SARKI, MOTOR, CALGI, VURMA, cizSarki, ezgi, hzM, VOICES, sfx, sarkiAl, sarkiAdi, seyirciYap, audioInit, audioUpdate, POST, renderer, endRace, startPodium, TRACKS, st, get karts() { return karts; }, get player() { return player; }, get insanlar() { return insanlar; }, KOLTUK, otur, MODLAR, get MD() { return MD; }, get iki() { return iki; }, set iki(v) { iki = v; }, setChar2: i => { char2 = i; }, buildArena, ARENALAR, gunun, get gidenler() { return gidenler; }, get camera() { return camera; }, THREE, shine, CHARS, CLAY, makeCritter, get world() { return world; }, goRace, git, geri, kit, kitSet, garKart, garDene, get gar() { return gar; }, get garOn() { return garOn; }, get projectiles() { return projectiles; }, get hazards() { return hazards; }, ITEMS, esyaSec, AI, ZORLUK, HUYU, hitKart, get zor() { return zor; }, setZor, uiMove, uiOk, get loading() { return loading; }, keys, pad, startRace, startCup, toMenu, useItem, useNitro, satHit, hitKart, setChar: i => { charIdx = i; }, tilt, ITEMS, loop: t => loop(t), FX, skid };
 })();
 </script>
 
