@@ -4346,8 +4346,8 @@ function updateCamera(dt) {
   }
   if (st.intro > 0 && world.arena) { arenaTanit(portrait); return; }
   if (st.intro > 0) {
-    const q = 4.2 - st.intro, n = Math.min(2, Math.floor(q / 1.4)), u = q / 1.4 - n, w = world, i = w.wrap(w.START + Math.round(N * [0.22, 0.52, 0.8][n]) + Math.round(u * 26)), a = w.pts[i], b = w.pts[w.wrap(i + 26)], sd = w.sides[i], o = [9, -9, 4][n], y = w.HR[i] + [9, 7, 13][n] - u * 1.5;
-    camera.position.set(a.x + sd.x * o, Math.max(y, w.gh ? w.gh(a.x + sd.x * o, a.z + sd.z * o) + 4 : y), a.z + sd.z * o); camera.lookAt(b.x, w.HR[w.wrap(i + 26)] + 1, b.z); camera.fov = portrait ? 78 : 58; camera.updateProjectionMatrix(); firstCam = true; return;
+    const q = 4.2 - st.intro, n = Math.min(2, Math.floor(q / 1.4)), u = q / 1.4 - n, w = world, e = w.START + Math.round(N * [0.22, 0.52, 0.8][n]) + u * 18, ei = Math.floor(e), ek = e - ei, ara = (l, c, p) => lerp(p ? l[w.wrap(ei + c)][p] : l[w.wrap(ei + c)], p ? l[w.wrap(ei + c + 1)][p] : l[w.wrap(ei + c + 1)], ek), a = { x: ara(w.pts, 0, "x"), z: ara(w.pts, 0, "z") }, b = { x: ara(w.pts, 26, "x"), z: ara(w.pts, 26, "z") }, sd = { x: ara(w.sides, 0, "x"), z: ara(w.sides, 0, "z") }, o = [9, -9, 4][n], y = ara(w.HR, 0) + [9, 7, 13][n] - u * 1.5;
+    camera.position.set(a.x + sd.x * o, Math.max(y, w.gh ? w.gh(a.x + sd.x * o, a.z + sd.z * o) + 4 : y), a.z + sd.z * o); camera.lookAt(b.x, ara(w.HR, 26) + 1, b.z); camera.fov = portrait ? 78 : 58; camera.updateProjectionMatrix(); firstCam = true; return;
   }
   const p = player;
   if (p.finished !== null && st.mode !== "count") {
